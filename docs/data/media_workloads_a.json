@@ -1,0 +1,88 @@
+{
+ "dip_flight": {
+  "title": "Descriptor-in-Pixel on the KV260: a drone crossing the view",
+  "file": "assets/workloads/dip_flight.mp4",
+  "poster": "assets/workloads/dip_flight_poster.png",
+  "duration": 12.0,
+  "caption": "Board capture. A fixed camera watches a simulated drone for 6 s; the board tracked features in every one of the 7,200 grey 144 × 144 frames (1/1,200 s apart). Watch the dots: each is a feature found by the board, coloured by its 8-bit descriptor. They ride along with the drone as it descends to the lower right, curves back and settles near the centre, and they keep their colours, because a feature carries its descriptor as it moves; a few sit on the drone's shadow. The trails join each feature to its parent in the previous frame (same descriptor, within its 5 × 5 neighbourhood), as recorded by the reference model: they show how descriptors were carried, not that a dot stayed on one physical point. Every 10th frame is shown, at half speed, on the 384 × 384 colour render with a 3× crop that follows the drone; each picture is the mean of the 10 frames since the previous one. The board's feature flags and descriptors matched the bit-exact reference model on every frame. Captured on 14 Sep 2026 with an earlier bitstream at 166.7 MHz running the same DIP kernels and 144 × 144 mapping as the measurements on this page; the capture was not timed.",
+  "chapters": [
+   {
+    "t": 0,
+    "label": "Features found on the drone"
+   },
+   {
+    "t": 2,
+    "label": "Descending to the lower right"
+   },
+   {
+    "t": 6,
+    "label": "Curving back"
+   },
+   {
+    "t": 9,
+    "label": "Settling near the centre"
+   }
+  ],
+  "scene": "dip_trajectory_video",
+  "source": "tools/presentation/dip_trajectory_video.py (board capture of 14 Sep 2026; talk clip re-encoded)",
+  "facts": "Physics-simulated, path-traced drone seen by a fixed camera, 7,200 samples at 1,200 Hz; board feature flags and active descriptors for all frames, 0 mismatches against the reference model; kernels hardware/fpga/host/dip_kernels.h at R = 3 (109 planes per virtual pixel); earlier bitstream at 166,666,665 Hz, not the 30 Sep 2026 release; trails are the reference model's parent links (descriptor propagation), not computed on the array and not physical-point identity"
+ },
+ "dip_egocentric": {
+  "title": "Descriptor-in-Pixel: an egocentric view of a drone",
+  "file": "assets/workloads/dip_egocentric.mp4",
+  "poster": "assets/workloads/dip_egocentric_poster.png",
+  "duration": 4.0,
+  "caption": "Rendering from the bit-exact DIP model, not a board capture. A camera on a simulated drone films a desert for 2 s at 1,000 frames per second. Left: the 240 × 240 colour frame. Middle: the grey 144 × 144 frame that DIP runs on, with the features of the shown frame as dots, coloured by track, and the last 100 ms of each track behind them; the steps in the trails are DIP's one-pixel moves. Right: the camera's pose from the drone's IMU alone (gyro attitude and double-integrated acceleration); the orange line is the path so far, the blue pyramid the camera, red its top edge. The IMU cannot observe the initial velocity or the direction of gravity, so both were fitted to the speed printed in the provider's video. Every 10th frame is shown, at half speed.",
+  "scene": "desert_if7_2000",
+  "source": "build/dip-egocentric-2026-10-16/render_egocentric.py (tracks and IMU fit from build/desert-dip-2026-10-16/)",
+  "facts": "Simulated drone flight desert_if7_2000: 2,000 frames of 240 × 240 at 1 kHz with a 1 kHz IMU, no ground-truth pose; DIP S10 (official-faithful settings) at 144 × 144 in the bit-exact model, canonical hash equal to the NumPy reference examples/descriptor_in_pixel/reference.py (50e2de30…), median 69 features per frame, 682 tracks; no KV260 run of this clip; track ids are host bookkeeping (model owner lineage plus nearest-cell association within 3 px), and dots are coloured by track, not by descriptor; IMU pose: initial velocity and gravity direction fitted to the displayed speed (RMS residual 0.029 m/s, the 0.1 m/s display rounding), yaw unobservable and set for display only"
+ },
+ "pixelrnn_latent": {
+  "title": "PixelRNN: sixteen frames into one feature map",
+  "file": "assets/workloads/pixelrnn_latent.mp4",
+  "poster": "assets/workloads/pixelrnn_latent_poster.png",
+  "duration": 6.0,
+  "caption": "Rendering from the NumPy reference, not a board capture. Left: the 16 frames of one TULIPS1 lip-reading sequence, a speaker saying the digit three. Right: the 64 × 64 output feature map that the reference model computes after each frame (red positive, blue negative, fixed scale ±50). Watch it change as the mouth opens: the recurrent state carries what earlier frames showed. On the array the output convolutions run only once, after frame 16, and that final map, held at the end of the clip, is byte-identical with the output of the evaluated program on the KV260 (30 Sep 2026 image, 200 MHz); the host classifier reads it as three. Each frame is shown for 0.25 s.",
+  "chapters": [
+   {
+    "t": 0,
+    "label": "Frame 1: closed lips"
+   },
+   {
+    "t": 3,
+    "label": "Frames 13–15: the mouth opens"
+   },
+   {
+    "t": 3.75,
+    "label": "Frame 16: the map that leaves the array"
+   }
+  ],
+  "scene": "pixelrnn-input-and-latent",
+  "source": "tools/workload_figure/build.py --videos (talk clip, first loop re-encoded at half speed)",
+  "facts": "TULIPS1 evaluation sequence 61 (3/Ben2), label and prediction 'three'; intermediate maps from examples/pixelrnn/reference.py; final map sha256 4d69f4ee… equals the board output of the evaluated (fabric) build, 3 Oct 2026, 30 Sep 2026 image at 200 MHz"
+ },
+ "pyrlk_flow": {
+  "title": "Pyramidal optical flow on the KV260: 499 fields from the board",
+  "file": "assets/workloads/pyrlk_flow.mp4",
+  "poster": "assets/workloads/pyrlk_flow_poster.png",
+  "duration": 10.0,
+  "caption": "Board output. Left: the input frame (144 × 144, a rendered drone flight with the camera pitched down, 500 frames per second) with the flow drawn as arrows 16 times longer than the motion. Right: the 48 × 48 flow field that the board returned, one vector per 3 × 3-pixel block, coloured by direction (hue) and speed (saturation, full at 0.5 pixel per frame). Watch the field change from a gentle drift (the scene sliding down the frame as the drone moves forward) to a burst of camera shake six seconds into the clip, and stay smooth across the borders between the 6 × 6-PE patches. Each field comes from frames t and t + 1; every second field is shown, 10 times slower than real time. Recorded on 7 Oct 2026 with the 30 Sep 2026 image at 200 MHz; all 499 fields are byte-identical with the independent NumPy reference.",
+  "chapters": [
+   {
+    "t": 0,
+    "label": "Slow forward drift"
+   },
+   {
+    "t": 6,
+    "label": "A burst of camera shake"
+   },
+   {
+    "t": 7.5,
+    "label": "Back to a steady drift"
+   }
+  ],
+  "scene": "pyrlk_video",
+  "source": "tools/docs/media/pyrlk_flow_video.py (renders the board fields of 7 Oct 2026 after checking their hashes)",
+  "facts": "Fields from the KV260 board run of 7 Oct 2026 (stream mode); concatenated sha256 576a8623… equals examples/optical_flow/reference.py's expectation; input frames sha256 b476b290… (first 500 frames of dip_frames.bin)"
+ }
+}

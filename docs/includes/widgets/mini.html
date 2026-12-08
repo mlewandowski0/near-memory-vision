@@ -1,0 +1,32 @@
+<div class="lw">
+<div class="wide sim" id="mini">
+  <div class="status" id="mini-status"></div>
+  <div class="controls">
+    <button type="button" class="primary" id="mini-run">Run</button>
+    <button type="button" id="mini-cycle">Step one cycle</button>
+    <button type="button" id="mini-instr">Step one instruction</button>
+    <button type="button" id="mini-reset">Reset</button>
+    <label for="mini-speed">Speed</label>
+    <select id="mini-speed"><option value="6">slow</option><option value="40" selected>medium</option><option value="400">fast</option></select>
+  </div>
+  <div class="mini">
+    <div>
+      <h4>The array, 18 × 18 processors</h4>
+      <div class="views" id="mini-views" role="group" aria-label="What the array shows"></div>
+      <canvas id="mini-cv" width="396" height="396" tabindex="0" aria-label="The array; click a processor to inspect it"></canvas>
+      <div class="legend"><span><i style="background:#9AA5B4"></i>patch border</span><span><i style="background:var(--orange)"></i>selected processor</span></div>
+      <div class="pe" id="mini-pe"></div>
+    </div>
+    <div>
+      <h4>Memory of the selected patch</h4>
+      <canvas id="mini-mem" width="390" height="388" aria-label="Patch memory: one row per bit plane, one column per processor"></canvas>
+      <div class="legend"><span><i style="background:#F6C9A5"></i>row written this cycle</span><span><i style="background:#C8DBF0"></i>rows read</span><span><i style="background:var(--fg)"></i>bit = 1</span></div>
+    </div>
+    <div>
+      <h4>Program</h4>
+      <ol class="prog" id="mini-prog"></ol>
+      <div class="check" id="mini-check"></div>
+    </div>
+  </div>
+</div>
+</div>

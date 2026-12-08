@@ -1,0 +1,11 @@
+# Author: Nicholas Fry (cereals-benchmarks commit 1318bf3, analysis/gpu_profiling/tools/campaign5b_nano.list).
+# Copied unchanged as the record of how the published Jetson numbers were taken; only this note was added.
+# Paths are those of the board folder ~/cereals-baselines-20261021, staged by cereals-benchmarks'
+# jetson/stage.sh (software/common/jetson_harness/README.md).
+#
+# Nano: PixelRNN v1 against v2 best (CNNs of all frames first, looped CNN channels, cg 16, float tiles, 4 pixels per
+# thread in the recurrent step); PyrLK v1 against v2 best (per-kernel shared rows, fused binomial rounds).
+pixelrnn-v1-graph-cg8|pixelrnn-encoder|build/gpu/pixelrnn_gpu build/pixelrnn-packed {OUT} bench SECS WINDOWS graph 8
+pixelrnn-v2-best-x4|pixelrnn-encoder|/home/jetson/cereals_profiling/campaign5/bin/pixelrnn_gpu_v2 build/pixelrnn-packed {OUT} bench SECS WINDOWS graph 16 batched f32x4 loop
+lkpyr-v1-graph|lkpyr|build/gpu/lkpyr_gpu build/baselines/dip/dip_frames.bin {OUT} bench SECS WINDOWS graph
+lkpyr-v2-small-fused|lkpyr|/home/jetson/cereals_profiling/campaign5/bin/lkpyr_gpu_v2 build/baselines/dip/dip_frames.bin {OUT} bench SECS WINDOWS graph small fused

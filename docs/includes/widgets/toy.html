@@ -1,0 +1,29 @@
+<div class="lw">
+<div class="wide sim" id="toy">
+  <div class="toy-hw">
+    <div>
+      <h4>Hardware view: the chip</h4>
+      <canvas id="toy-chip" width="440" height="300" tabindex="0" aria-label="The chip: a controller and 18 by 18 processing elements; click one to select it"></canvas>
+    </div>
+    <div>
+      <h4 id="toy-pe-title">Hardware view: one processing element</h4>
+      <canvas id="toy-pe" width="460" height="300" role="img" aria-label="Inside the selected processing element: photodiode, registers, ALU, flag and neighbour links"></canvas>
+    </div>
+  </div>
+  <h4 class="toy-pv">Programmer view: one value per pixel</h4>
+  <div class="toy">
+    <div>
+      <canvas id="toy-cv" width="396" height="396" tabindex="0" aria-label="18 by 18 processors; click one to inspect it"></canvas>
+      <div class="controls">
+        <button type="button" id="toy-back">Back</button>
+        <button type="button" class="primary" id="toy-next">Next step</button>
+        <span class="small" id="toy-shows"></span>
+      </div>
+    </div>
+    <div>
+      <ol class="prog" id="toy-prog"></ol>
+      <div class="readout" id="toy-read"></div>
+    </div>
+  </div>
+</div>
+</div>

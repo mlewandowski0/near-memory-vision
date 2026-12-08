@@ -1,0 +1,26 @@
+// Native Linux test interface for the exact 2026-09-04 release.
+// No XRT/PYNQ or Linux DMAengine driver controls this AXI DMA concurrently.
+/dts-v1/;
+/plugin/;
+
+&fpga_full {
+    #address-cells = <2>;
+    #size-cells = <2>;
+    firmware-name = "cereals_187p5mhz.bit.bin";
+    resets = <&zynqmp_reset 116>, <&zynqmp_reset 117>,
+             <&zynqmp_reset 118>, <&zynqmp_reset 119>;
+};
+
+&amba {
+    #address-cells = <2>;
+    #size-cells = <2>;
+    cereals: cereals@b0000000 {
+        compatible = "cereals,linux-test";
+        reg = <0 0xb0000000 0 0x10000>, <0 0xb0010000 0 0x10000>;
+        clocks = <&zynqmp_clk 71>, <&zynqmp_clk 72>;
+        clock-names = "pl0", "pl1";
+        assigned-clocks = <&zynqmp_clk 71>, <&zynqmp_clk 72>;
+        assigned-clock-rates = <100000000>, <100000000>;
+        status = "okay";
+    };
+};

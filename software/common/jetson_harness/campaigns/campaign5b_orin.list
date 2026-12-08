@@ -1,0 +1,12 @@
+# Author: Nicholas Fry (cereals-benchmarks commit 1318bf3, analysis/gpu_profiling/tools/campaign5b_orin.list).
+# Copied unchanged as the record of how the published Jetson numbers were taken; only this note was added.
+# Paths are those of the board folder ~/cereals-baselines-20261021, staged by cereals-benchmarks'
+# jetson/stage.sh (software/common/jetson_harness/README.md).
+#
+# AGX Orin, MAXN: each current port against the best v2 form found at fixed clocks (exp_orin4.sh).
+pixelrnn-v1-graph-cg1|pixelrnn-encoder|build/gpu/pixelrnn_gpu build/pixelrnn-packed {OUT} bench SECS WINDOWS graph 1
+pixelrnn-v2-best-cg8|pixelrnn-encoder|/home/orin-main/cereals_profiling/campaign5/bin/pixelrnn_gpu_v2 build/pixelrnn-packed {OUT} bench SECS WINDOWS graph 8 batched f32 unrolled
+gbp-v1-graph|gbp|build/gpu/gbp_gpu build/gbp/cases build/gbp/timing {OUT} bench SECS WINDOWS graph
+gbp-v2-graph4-48|gbp|/home/orin-main/cereals_profiling/campaign5/bin/gbp_gpu_v2 build/gbp/cases build/gbp/timing {OUT} bench SECS WINDOWS graph4-48
+dip-v1-col-graph|dip|build/gpu/dip_gpu build/baselines/dip/dip_frames.bin {OUT} bench SECS WINDOWS col-graph
+dip-v2-band8-col-graph|dip|/home/orin-main/cereals_profiling/campaign5/bin/dip_gpu_v2_band8 build/baselines/dip/dip_frames.bin {OUT} bench SECS WINDOWS col-graph

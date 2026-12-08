@@ -1,0 +1,8 @@
+<div class="lw">
+<figure class="wide" id="fig-time">
+  <div class="chart-legend"><span><i style="background:var(--blue)"></i>bit-serial arithmetic and logic</span><span><i style="background:var(--orange)"></i>neighbour shifts and copies</span><span><i style="background:var(--purple)"></i>shared MAC lanes</span><span><i style="background:var(--teal)"></i>control and stalls</span><span><i style="background:#9AA5B4"></i>other array work</span><span><i class="idle"></i>array waits for the host</span></div>
+  <div class="chart" id="chart-time" role="img" aria-label="Share of each workload's time per output by instruction class; the table below gives the values"></div>
+  <figcaption>Where the time per output went on our earlier prototype, the 48 × 48 image of 30 September 2026, with that image's programs at their sizes (DIP v1.2 at 144 × 144, PyrLK at 144 × 144, GBP-DFF at 96 × 96 and an earlier transformer model); Cereals v1 has not been profiled in the same way. Shares are of the time measured on that image. The coloured part is the time in which the array is busy, divided by instruction class with the cycle-level model; "other array work" is loads, stores and reductions. The hatched part is the time in which the array waits while the host transfers data, launches kernels or computes. The number at the end of each bar is the measured time per output.</figcaption>
+  <details class="small"><summary>Show the values as a table</summary><div class="table-wrap" id="table-time"></div></details>
+</figure>
+</div>

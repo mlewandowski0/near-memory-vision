@@ -1,0 +1,13 @@
+// Minimal full-image overlay. No Linux DMA driver binds to this experiment.
+// Clock rates are deliberately unchanged for the initial control-path test.
+/dts-v1/;
+/plugin/;
+
+&fpga_full {
+    #address-cells = <2>;
+    #size-cells = <2>;
+    firmware-name = "cereals_187p5mhz.bit.bin";
+    // Release the same four PS->PL resets as the installed starter-kit overlay.
+    resets = <&zynqmp_reset 116>, <&zynqmp_reset 117>,
+             <&zynqmp_reset 118>, <&zynqmp_reset 119>;
+};

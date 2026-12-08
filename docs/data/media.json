@@ -1,0 +1,499 @@
+{
+ "patch_structure": {
+  "title": "Patches share one wide memory",
+  "file": "assets/design/patch_structure.mp4",
+  "poster": "assets/design/patch_structure_poster.png",
+  "duration": 22.8,
+  "caption": "A 48 × 48 image is split into 8 × 8 patches of 6 × 6 pixels. Each patch is one memory block (1,024 rows × 36 bits) feeding a SIMD core of 36 bit-serial PEs. Row k of the block holds bit k of all 36 pixels, so one read hands every PE its bit in the same clock.",
+  "chapters": [
+   {
+    "t": 0,
+    "label": "A 48 × 48 image, one pixel per PE"
+   },
+   {
+    "t": 2,
+    "label": "8 × 8 patches of 6 × 6 pixels"
+   },
+   {
+    "t": 6,
+    "label": "One patch: memory block and SIMD core"
+   },
+   {
+    "t": 12,
+    "label": "Row k holds bit k of all 36 pixels"
+   },
+   {
+    "t": 16,
+    "label": "One read, one bit to every PE"
+   },
+   {
+    "t": 18,
+    "label": "An 8-bit image is 8 rows"
+   },
+   {
+    "t": 20,
+    "label": "64 patches in lock-step: 2,304 PEs"
+   }
+  ],
+  "scene": "PatchStructure",
+  "source": "research/presentations/cereals_talk_25min/manim_scenes.py",
+  "facts": "48 × 48 array, 8 × 8 patches, 6 × 6 PEs, 1,024 × 36-bit patch memory (hardware/rtl patch memory)"
+ },
+ "equivalent_model": {
+  "title": "The programmer sees one PE per pixel",
+  "file": "assets/design/equivalent_model.mp4",
+  "poster": "assets/design/equivalent_model_poster.png",
+  "duration": 40.0,
+  "caption": "Physically, every patch has one M × 36 memory feeding 36 PEs. Column k of that memory is exactly the M bits of PE k, so for Type-1 code the patches disappear: the programmer sees a uniform 48 × 48 array of PEs, each with M single-bit addresses and NEWS neighbours that work across patch borders.",
+  "chapters": [
+   {
+    "t": 0,
+    "label": "A patch: memory block and bit-serial core"
+   },
+   {
+    "t": 6,
+    "label": "36 PEs, each a 1-bit ALU"
+   },
+   {
+    "t": 10,
+    "label": "36 columns: one bit per PE per row"
+   },
+   {
+    "t": 16,
+    "label": "Column k holds the M bits of PE k"
+   },
+   {
+    "t": 22,
+    "label": "One uniform array of PEs"
+   },
+   {
+    "t": 26,
+    "label": "NEWS works across patch borders"
+   },
+   {
+    "t": 32,
+    "label": "The programmer's view"
+   }
+  ],
+  "scene": "EquivalentModel",
+  "source": "research/presentations/cereals_talk_25min/manim_scenes.py",
+  "facts": "Patch-wide physical words are equivalent to one logical column per PE"
+ },
+ "bit_serial": {
+  "title": "Bit-serial arithmetic: one bit plane per clock",
+  "file": "assets/design/bit_serial.mp4",
+  "poster": "assets/design/bit_serial_poster.png",
+  "duration": 44.6,
+  "portrait": true,
+  "caption": "The first instructions of the production Descriptor-in-Pixel kernel, inside one PE's memory: copy the image, clear the upper bits, a 9-bit signed subtraction, sign extension, and a predicate taken from the sign bit. A b-bit operation takes b cycles, for all 2,304 PEs at once; this sequence takes 31.",
+  "chapters": [
+   {
+    "t": 0,
+    "label": "One PE's memory, addresses 0–31"
+   },
+   {
+    "t": 2,
+    "label": "MOV: an 8-bit copy, 8 cycles"
+   },
+   {
+    "t": 12,
+    "label": "MOVI: clear 7 bits, 7 cycles"
+   },
+   {
+    "t": 16,
+    "label": "SUB: 9-bit subtraction, 9 cycles"
+   },
+   {
+    "t": 30,
+    "label": "SEXT: sign extension, 6 cycles"
+   },
+   {
+    "t": 36,
+    "label": "MOVP: predicate from the sign, 1 cycle"
+   },
+   {
+    "t": 40,
+    "label": "31 cycles for every PE"
+   }
+  ],
+  "scene": "BitSerial",
+  "source": "research/presentations/cereals_talk_25min/manim_scenes.py",
+  "facts": "Production DIP address map and instruction sequence (hardware/fpga/host/dip_kernels.h)"
+ },
+ "type2_patch": {
+  "title": "Type-2: shared int8 MAC lanes",
+  "file": "assets/design/type2_patch.mp4",
+  "poster": "assets/design/type2_patch_poster.png",
+  "duration": 57.2,
+  "caption": "Type-2 works on the same patch memory, read sideways. IMPORT turns 8 bit planes into 9 packed words of four int8 values (17 cycles); each word feeds the patch's four MAC lanes, one word per cycle, into 24-bit accumulators; SCALE/CLIP returns int8 and EXPORT writes the results back as bit planes. Nothing leaves the patch.",
+  "chapters": [
+   {
+    "t": 0,
+    "label": "The same memory, read sideways"
+   },
+   {
+    "t": 4,
+    "label": "IMPORT: one PE's column becomes a byte"
+   },
+   {
+    "t": 20,
+    "label": "Four columns form one packed word"
+   },
+   {
+    "t": 34,
+    "label": "All 9 words in 17 cycles"
+   },
+   {
+    "t": 36,
+    "label": "MAC: one word per cycle, four lanes"
+   },
+   {
+    "t": 44,
+    "label": "SCALE / CLIP back to int8"
+   },
+   {
+    "t": 48,
+    "label": "EXPORT: back to bit planes"
+   },
+   {
+    "t": 52,
+    "label": "256 int8 MACs per cycle"
+   }
+  ],
+  "scene": "Type2Patch",
+  "source": "research/presentations/cereals_talk_25min/manim_scenes.py",
+  "facts": "Four int8 lanes, 24-bit accumulators, IMPORT/EXPORT layout (hardware/rtl/type2_corner_turn.sv, type2.sv)"
+ },
+ "news_reduce_broadcast": {
+  "title": "Neighbours, reductions and broadcast",
+  "file": "assets/design/news_reduce_broadcast.mp4",
+  "poster": "assets/design/news_reduce_broadcast_poster.png",
+  "duration": 46.2,
+  "caption": "NEWS moves one bit plane one PE per cycle, across patch borders, so an 8-bit image shifts in 8 cycles. A reduction streams the predicate-masked data east, one patch column per clock, into the central reducer: here SUM of (pixel < 110) = 285. The broadcast sends that scalar back to all 2,304 PEs, one bit per clock.",
+  "chapters": [
+   {
+    "t": 0,
+    "label": "NEWS: shift east, 8 cycles for 8 bits"
+   },
+   {
+    "t": 10,
+    "label": "Reduction into the central reducer"
+   },
+   {
+    "t": 22,
+    "label": "The result: 285"
+   },
+   {
+    "t": 24,
+    "label": "Broadcast, one bit per clock"
+   },
+   {
+    "t": 42,
+    "label": "Every PE holds 285"
+   }
+  ],
+  "scene": "NewsReduceBroadcast",
+  "source": "research/presentations/cereals_talk_25min/manim_scenes.py",
+  "facts": "NEWS, central reducer (hardware/rtl/central_reducer.sv) and BROADCAST.PE (hardware/rtl/sequencer.sv): bits + 1 cycles, global, not a patch-by-patch wave"
+ },
+ "virtual_patching": {
+  "title": "Virtual patching: more pixels than PEs",
+  "file": "assets/design/virtual_patching.mp4",
+  "poster": "assets/design/virtual_patching_poster.png",
+  "duration": 45.1,
+  "caption": "The hardware never changes: 64 patches of 6 × 6 PEs with 1,024 bits each. A PE can hold r × r logical pixels, each in its own region of its memory: 48 × 48 with 1,024 bits per pixel, 96 × 96 with 256, 144 × 144 with 113 and 192 × 192 with 64. Every operation repeats once per region, so it costs r² times the cycles.",
+  "chapters": [
+   {
+    "t": 0,
+    "label": "48 × 48: one pixel per PE"
+   },
+   {
+    "t": 14,
+    "label": "96 × 96: four pixels per PE"
+   },
+   {
+    "t": 24,
+    "label": "144 × 144: nine pixels per PE"
+   },
+   {
+    "t": 32,
+    "label": "192 × 192: sixteen pixels per PE"
+   },
+   {
+    "t": 42,
+    "label": "Resolution is chosen by the program"
+   }
+  ],
+  "scene": "VirtualPatching",
+  "source": "research/presentations/cereals_talk_25min/manim_scenes.py",
+  "facts": "Software paging for problems larger than 48 × 48; P·S²·M fixed"
+ },
+ "news_patch_move": {
+  "title": "NEWS in four directions, then a whole-patch move",
+  "file": "assets/design/news_patch_move.mp4",
+  "poster": "assets/design/news_patch_move_poster.png",
+  "duration": 29.4,
+  "caption": "A one-bit plane moves one PE per NEWS instruction: one cycle per hop north, east or south, three cycles west on the deployed image, with zeros entering at the edge. PATCH.E instead moves every patch's whole 6 × 6 plane to the patch k places east: k + 1 cycles, so two patches (12 PEs) east take 3 cycles instead of 12.",
+  "chapters": [
+   {
+    "t": 0,
+    "label": "A 1-bit plane on the array"
+   },
+   {
+    "t": 2,
+    "label": "NEWS east and south: 1 cycle per hop"
+   },
+   {
+    "t": 8,
+    "label": "NEWS west: 3 cycles per hop"
+   },
+   {
+    "t": 10,
+    "label": "NEWS north, back to the start"
+   },
+   {
+    "t": 16,
+    "label": "Patch move east"
+   },
+   {
+    "t": 18,
+    "label": "k patches in k + 1 cycles"
+   },
+   {
+    "t": 24,
+    "label": "2 patches east: 3 cycles, not 12"
+   }
+  ],
+  "scene": "NewsThenPatchMove",
+  "source": "research/presentations/patch_news_note/news_patch_scenes.py",
+  "facts": "NEWS b cycles (west b + 2 with CEREALS_PIPELINED_WEST); PATCH.E b(k + 1) cycles (docs/ISA.md §4.5, §5; simulation/cereals/timing.py)"
+ },
+ "mapping_regimes": {
+  "title": "One program, three resolutions",
+  "file": "assets/design/mapping_regimes.mp4",
+  "poster": "assets/design/mapping_regimes_poster.png",
+  "duration": 48.9,
+  "caption": "GBP depth from focus runs coarse to fine in one resident program. Each 6 × 6 patch first holds one replicated node (V = 1/36), gathered into a corner PE by NEWS shift-and-add and copied to all 36 PEs by the patch broadcast; then each PE holds one pixel (V = 1); then four pixels in four memory regions (V = 4). One PE's 1,024-bit column is shared between the levels' state and scratch.",
+  "chapters": [
+   {
+    "t": 0,
+    "label": "One program, three resolutions"
+   },
+   {
+    "t": 5.6,
+    "label": "8 × 8: one node per patch (V = 1/36)"
+   },
+   {
+    "t": 25.9,
+    "label": "48 × 48: one pixel per PE (V = 1)"
+   },
+   {
+    "t": 31.8,
+    "label": "96 × 96: 2 × 2 pixels per PE (V = 4)"
+   },
+   {
+    "t": 42.7,
+    "label": "The budget V · Σ bᵢ ≤ M"
+   }
+  ],
+  "scene": "MappingRegimes",
+  "source": "docs/animations/mapping_scenes.py",
+  "facts": "S8 stage of the GBP-DFF program (tools/belief_propagation/gbp_cereals_fast.py); patch sum by 5 NEWS east + 5 NEWS north masked adds, then BCAST.PATCH.NE (hardware/rtl/patch_2b.sv); message and sum widths and the memory map from gbp_cereals_pipeline.py and gbp_fixed.py; cycles per iteration from the cycle model at 200 MHz"
+ },
+ "virtual_seams": {
+  "title": "Shifting an image that is larger than the array",
+  "file": "assets/design/virtual_seams.mp4",
+  "poster": "assets/design/virtual_seams_poster.png",
+  "duration": 47.6,
+  "caption": "In Descriptor-in-Pixel at 144 × 144, each PE holds a 3 × 3 block of pixels in nine memory regions. Shifting the image by one pixel moves values between regions with MOV inside a PE, and with NEWS from the neighbouring PE's region at the block edge. Every later instruction repeats over the nine regions, and each region reloads its own mask into the predicate with MOVP.",
+  "chapters": [
+   {
+    "t": 0,
+    "label": "3 × 3 pixels per PE, one per region"
+   },
+   {
+    "t": 4.9,
+    "label": "NEWS moves a whole region by one PE"
+   },
+   {
+    "t": 11.0,
+    "label": "A 1-pixel shift: MOV inside, NEWS across"
+   },
+   {
+    "t": 27.1,
+    "label": "The operation runs once per region"
+   },
+   {
+    "t": 32.4,
+    "label": "Each region restores its own predicate"
+   },
+   {
+    "t": 44.2,
+    "label": "What V = 9 costs"
+   }
+  ],
+  "scene": "VirtualSeams",
+  "source": "docs/animations/mapping_scenes.py",
+  "facts": "examples/descriptor_in_pixel/kernels.hpp: region r = 3i + j holds pixel (3y + i, 3x + j), 110 planes per region; vshift1 = REPEAT 3 × [NEWS.E, MOV, MOV]; k_max compare and pred_op MOVP per region; the scene asserts the result equals max(MX, west neighbour)"
+ },
+ "sram_macro": {
+  "title": "Why one wide memory per patch",
+  "file": "assets/design/sram_macro.mp4",
+  "poster": "assets/design/sram_macro_poster.png",
+  "duration": 44.2,
+  "caption": "A standard SRAM macro pays for its decoder, sense amplifiers and control once per row access. Thirty-six one-bit memories would be mostly periphery, and CACTI finds no valid organisation for them at all; so 36 PEs share one 1,024 × 36 memory instead, with one bit per PE in every row: the patch.",
+  "chapters": [
+   {
+    "t": 0,
+    "label": "A standard SRAM macro"
+   },
+   {
+    "t": 4.4,
+    "label": "One access = one whole row"
+   },
+   {
+    "t": 8.2,
+    "label": "Periphery shared by all W columns"
+   },
+   {
+    "t": 12.2,
+    "label": "A: one memory per PE (M × 1)"
+   },
+   {
+    "t": 19.7,
+    "label": "B: one memory per patch (M × 36)"
+   },
+   {
+    "t": 27.4,
+    "label": "CACTI: area per stored bit"
+   },
+   {
+    "t": 36.7,
+    "label": "→ the patch"
+   }
+  ],
+  "scene": "SramMacro",
+  "source": "docs/animations/cereals_scenes.py",
+  "facts": "CACTI 45 nm (hardware/asic/build/tools/cacti45, the cfg of hardware/asic/mem/results/sram45_1024x36_1rw), single-port macros of 1,024 rows; per-bit areas from the footprint snapped to the placement grid; 1,024 × 36 macro 18,282 µm²; 1 bit wide: no valid organisation"
+ },
+ "predication": {
+  "title": "Predication: one instruction, a per-pixel decision",
+  "file": "assets/design/predication.mp4",
+  "poster": "assets/design/predication_poster.png",
+  "duration": 43.3,
+  "caption": "Every PE subtracts 110 from its pixel bit-serially and moves the sign bit into its predicate p. The next instruction goes to all 2,304 PEs, but only the 285 with p = 1 write. The predicate can be stored to a bit plane and loaded again in one cycle, which is what lets each virtual region keep its own mask.",
+  "chapters": [
+   {
+    "t": 0,
+    "label": "Every PE holds one pixel"
+   },
+   {
+    "t": 4.8,
+    "label": "Compare: SUBI d −= 110 (9 cycles)"
+   },
+   {
+    "t": 11.2,
+    "label": "MOVP p ← d[8] (1 cycle)"
+   },
+   {
+    "t": 15.5,
+    "label": "Masked write: MOVI pixel ← 255"
+   },
+   {
+    "t": 22.0,
+    "label": "Save p: STP (1 cycle)"
+   },
+   {
+    "t": 25.8,
+    "label": "SETP: all PEs on"
+   },
+   {
+    "t": 29.2,
+    "label": "Restore: MOVP p ← mask"
+   },
+   {
+    "t": 33.0,
+    "label": "One mask per virtual region"
+   },
+   {
+    "t": 39.1,
+    "label": "Summary"
+   }
+  ],
+  "scene": "Predication",
+  "source": "docs/animations/cereals_scenes.py",
+  "facts": "the kernel shown runs in SocSimulator on the 48 × 48 duck and matches NumPy (cereals_scenes.py --verify); issue cycles from kernel.timing() and docs/ISA.md §5; predicated write in hardware/rtl/predicate_out.sv; 285 pixels below 110"
+ },
+ "pixel_pipeline": {
+  "title": "Moving pixels, or moving results",
+  "file": "assets/design/pixel_pipeline.mp4",
+  "poster": "assets/design/pixel_pipeline_poster.png",
+  "duration": 28.7,
+  "caption": "A conventional camera sends every pixel of every frame over MIPI (about 100 pJ per byte) into DRAM before any computing happens. A stacked sensor with a compute fabric moves frames over micro through-silicon vias (about 1 pJ per byte) and sends out only features, depth, flow or a latent. The saving only pays if the fabric itself computes efficiently.",
+  "chapters": [
+   {
+    "t": 0,
+    "label": "The conventional camera pipeline"
+   },
+   {
+    "t": 10.3,
+    "label": "Computing in or near the sensor"
+   },
+   {
+    "t": 14.0,
+    "label": "Only a compact result leaves"
+   },
+   {
+    "t": 23.1,
+    "label": "Only if the fabric computes efficiently"
+   }
+  ],
+  "scene": "PixelPipeline",
+  "source": "docs/animations/cereals_scenes.py",
+  "facts": "conceptual; link energies from Feng et al., 2023 (feng_invited_2023); no Cereals measurement is shown"
+ },
+ "teaser": {
+  "title": "Cereals in 90 seconds",
+  "file": "assets/design/teaser.mp4",
+  "poster": "assets/design/teaser_poster.png",
+  "duration": 88.6,
+  "caption": "A tour of the machine cut from the architecture animations: patches, the programmer's one-PE-per-pixel view, bit-serial execution, shared int8 MAC lanes, neighbours, reductions and broadcast, and virtual patching.",
+  "chapters": [
+   {
+    "t": 0,
+    "label": "Cereals"
+   },
+   {
+    "t": 4.0,
+    "label": "Patches share one wide memory"
+   },
+   {
+    "t": 16.8,
+    "label": "One PE per pixel"
+   },
+   {
+    "t": 27.0,
+    "label": "Bit-serial execution"
+   },
+   {
+    "t": 39.9,
+    "label": "Shared int8 MAC lanes"
+   },
+   {
+    "t": 53.3,
+    "label": "Neighbours, reductions, broadcast"
+   },
+   {
+    "t": 67.7,
+    "label": "Virtual patching"
+   },
+   {
+    "t": 83.6,
+    "label": "The prototype"
+   }
+  ],
+  "scene": "TeaserCard0–7 and the six architecture clips",
+  "source": "docs/animations/cereals_scenes.py",
+  "facts": "excerpts of the six validated architecture clips, each sped up at most 2×; cuts listed in TEASER_SEGMENTS"
+ }
+}

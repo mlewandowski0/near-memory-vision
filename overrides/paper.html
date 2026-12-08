@@ -1,0 +1,57 @@
+{#- Clean standard academic project page template for docs/index.md (Visual Abstract)
+    and docs/details.md (Technical Details).
+    Removes MkDocs Material's sidebars and docs tab chrome so the page renders as a balanced,
+    centered academic project site from laptop screens up to QHD / 4K displays. -#}
+{% extends "main.html" %}
+
+{% block htmltitle %}
+  <title>{% if page and page.title and page.title != "Cereals" %}{{ page.title }} — {% endif %}Cereals: Near-Memory Pixel-Processor Array for Computer Vision</title>
+{% endblock %}
+
+{% block extrahead %}
+  {{ super() }}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400&display=swap" rel="stylesheet">
+  <style>
+    /* Clean academic project page shell: full width, no docs sidebars or tab chrome */
+    .md-tabs,
+    .md-sidebar--primary,
+    .md-sidebar--secondary {
+      display: none !important;
+    }
+    .md-header {
+      background: #FFFFFF;
+      color: #111111;
+      border-bottom: 1px solid #E2E5E9;
+      box-shadow: none !important;
+    }
+    .md-header__inner.md-grid {
+      max-width: min(88vw, 1520px);
+    }
+    .md-main__inner.md-grid {
+      max-width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    .md-content {
+      max-width: 100% !important;
+      margin: 0 !important;
+    }
+    .md-content__inner {
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    .md-content__inner::before {
+      display: none !important;
+    }
+  </style>
+{% endblock %}
+
+{% block site_nav %}{% endblock %}
+
+{% block content %}
+<article class="cs-page">
+  {{ super() }}
+</article>
+{% endblock %}

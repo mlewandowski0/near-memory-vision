@@ -221,3 +221,17 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Cereals: local outputs
+/build/
+/sim_build/
+/sim_build_*/
+/tests/reports/
+*.vcd
+*.fst
+# Vivado and Vitis products
+/.Xil/
+vivado*.jou
+vivado*.log
+hs_err_pid*.log
+/hardware/fpga/linux/build/

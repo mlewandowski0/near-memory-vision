@@ -1,0 +1,887 @@
+{
+"source": "tests/rtl/test_profiler_validation.py on 2026-10-22 (io-boost worktree: credit-based fetch queue), defines BCAST_INDEXED ISSUE_REG LDG_TILE_BURST PIPELINED_WEST READ_REG WRITE_REG",
+"kernels": [
+{
+"name": "load_u8",
+"words": 9,
+"cycles": 83,
+"active": 88,
+"exec": 4160,
+"service": 4160,
+"write": 512,
+"pred_pop": 149760,
+"drain": 9,
+"program": [
+201326592,
+234881024,
+234882049,
+234883074,
+234884099,
+234885124,
+234886149,
+234887174,
+234888199
+]
+},
+{
+"name": "add8",
+"words": 2,
+"cycles": 11,
+"active": 16,
+"exec": 576,
+"service": 576,
+"write": 512,
+"pred_pop": 20736,
+"drain": 9,
+"program": [
+201326592,
+942686208
+]
+},
+{
+"name": "add16",
+"words": 2,
+"cycles": 19,
+"active": 24,
+"exec": 1088,
+"service": 1088,
+"write": 1024,
+"pred_pop": 39168,
+"drain": 9,
+"program": [
+201326592,
+2016428032
+]
+},
+{
+"name": "xor1",
+"words": 2,
+"cycles": 4,
+"active": 9,
+"exec": 128,
+"service": 128,
+"write": 64,
+"pred_pop": 4608,
+"drain": 9,
+"program": [
+201326592,
+2113536
+]
+},
+{
+"name": "movi8",
+"words": 2,
+"cycles": 11,
+"active": 16,
+"exec": 576,
+"service": 576,
+"write": 512,
+"pred_pop": 20736,
+"drain": 9,
+"program": [
+201326592,
+972046426
+]
+},
+{
+"name": "add8_pi_mask",
+"words": 3,
+"cycles": 12,
+"active": 17,
+"exec": 640,
+"service": 640,
+"write": 512,
+"pred_pop": 10752,
+"drain": 9,
+"program": [
+201326592,
+219159603,
+942686208
+]
+},
+{
+"name": "add8_data_pred",
+"words": 3,
+"cycles": 12,
+"active": 17,
+"exec": 640,
+"service": 640,
+"write": 512,
+"pred_pop": 12032,
+"drain": 9,
+"program": [
+201326592,
+216006663,
+942686208
+]
+},
+{
+"name": "news8_n",
+"words": 2,
+"cycles": 11,
+"active": 16,
+"exec": 576,
+"service": 576,
+"write": 512,
+"pred_pop": 19552,
+"drain": 9,
+"program": [
+201326592,
+989888512
+]
+},
+{
+"name": "news8_e",
+"words": 2,
+"cycles": 11,
+"active": 16,
+"exec": 576,
+"service": 576,
+"write": 512,
+"pred_pop": 20736,
+"drain": 9,
+"program": [
+201326592,
+990937088
+]
+},
+{
+"name": "news8_s",
+"words": 2,
+"cycles": 11,
+"active": 16,
+"exec": 576,
+"service": 576,
+"write": 512,
+"pred_pop": 20736,
+"drain": 9,
+"program": [
+201326592,
+991985664
+]
+},
+{
+"name": "news8_w",
+"words": 2,
+"cycles": 13,
+"active": 18,
+"exec": 576,
+"service": 640,
+"write": 512,
+"pred_pop": 20736,
+"drain": 9,
+"program": [
+201326592,
+993034240
+]
+},
+{
+"name": "news8_w_overlap",
+"words": 2,
+"cycles": 20,
+"active": 25,
+"exec": 1088,
+"service": 1088,
+"write": 1024,
+"pred_pop": 39168,
+"drain": 9,
+"program": [
+201326592,
+993002496
+]
+},
+{
+"name": "news8_w_x3",
+"words": 4,
+"cycles": 33,
+"active": 38,
+"exec": 1600,
+"service": 1792,
+"write": 1536,
+"pred_pop": 57600,
+"drain": 9,
+"program": [
+201326592,
+993034240,
+993042464,
+993034280
+]
+},
+{
+"name": "reduce_sum8",
+"words": 2,
+"cycles": 93,
+"active": 85,
+"exec": 576,
+"service": 4224,
+"write": 0,
+"pred_pop": 20736,
+"drain": 0,
+"program": [
+201326592,
+973078528
+]
+},
+{
+"name": "reduce_sum16",
+"words": 2,
+"cycles": 157,
+"active": 149,
+"exec": 1088,
+"service": 8320,
+"write": 0,
+"pred_pop": 39168,
+"drain": 0,
+"program": [
+201326592,
+2046820352
+]
+},
+{
+"name": "reduce_sum_row8",
+"words": 2,
+"cycles": 93,
+"active": 85,
+"exec": 576,
+"service": 4224,
+"write": 0,
+"pred_pop": 20736,
+"drain": 0,
+"program": [
+201326592,
+977281024
+]
+},
+{
+"name": "bcast_patch8_nw",
+"words": 2,
+"cycles": 11,
+"active": 16,
+"exec": 576,
+"service": 576,
+"write": 512,
+"pred_pop": 20736,
+"drain": 9,
+"program": [
+201326592,
+1049673728
+]
+},
+{
+"name": "bcast_patch8_se",
+"words": 2,
+"cycles": 11,
+"active": 16,
+"exec": 576,
+"service": 576,
+"write": 512,
+"pred_pop": 20736,
+"drain": 9,
+"program": [
+201326592,
+1052819456
+]
+},
+{
+"name": "type2_import_mac_export",
+"words": 31,
+"cycles": 81,
+"active": 86,
+"exec": 5056,
+"service": 5056,
+"write": 2240,
+"pred_pop": 182016,
+"drain": 9,
+"program": [
+201326592,
+256098304,
+256118784,
+252706816,
+254021872,
+255090688,
+252706816,
+254022897,
+255091712,
+252706816,
+254023922,
+255092736,
+252706816,
+254024947,
+255093760,
+252706816,
+254025972,
+255094784,
+252706816,
+254026997,
+255095808,
+252706816,
+254028022,
+255096832,
+252706816,
+254029047,
+255097856,
+252706816,
+254030072,
+255098880,
+257208600
+]
+},
+{
+"name": "repeat8_add8",
+"words": 4,
+"cycles": 69,
+"active": 74,
+"exec": 4160,
+"service": 4160,
+"write": 4096,
+"pred_pop": 149760,
+"drain": 9,
+"program": [
+201326592,
+106961920,
+0,
+942686208
+]
+},
+{
+"name": "stg8",
+"words": 2,
+"cycles": 31,
+"active": 16,
+"exec": 128,
+"service": 576,
+"write": 0,
+"pred_pop": 4608,
+"drain": 0,
+"program": [
+201326592,
+235929600
+]
+},
+{
+"name": "stg_async1",
+"words": 2,
+"cycles": 31,
+"active": 16,
+"exec": 128,
+"service": 576,
+"write": 0,
+"pred_pop": 4608,
+"drain": 0,
+"program": [
+201326592,
+236978176
+]
+},
+{
+"name": "sub8",
+"words": 2,
+"cycles": 11,
+"active": 16,
+"exec": 576,
+"service": 576,
+"write": 512,
+"pred_pop": 20736,
+"drain": 9,
+"program": [
+201326592,
+943734784
+]
+},
+{
+"name": "neg8",
+"words": 2,
+"cycles": 11,
+"active": 16,
+"exec": 576,
+"service": 576,
+"write": 512,
+"pred_pop": 20736,
+"drain": 9,
+"program": [
+201326592,
+952123392
+]
+},
+{
+"name": "not8",
+"words": 2,
+"cycles": 11,
+"active": 16,
+"exec": 576,
+"service": 576,
+"write": 512,
+"pred_pop": 20736,
+"drain": 9,
+"program": [
+201326592,
+954220544
+]
+},
+{
+"name": "mov8",
+"words": 2,
+"cycles": 11,
+"active": 16,
+"exec": 576,
+"service": 576,
+"write": 512,
+"pred_pop": 20736,
+"drain": 9,
+"program": [
+201326592,
+955269120
+]
+},
+{
+"name": "addi8",
+"words": 2,
+"cycles": 11,
+"active": 16,
+"exec": 576,
+"service": 576,
+"write": 512,
+"pred_pop": 20736,
+"drain": 9,
+"program": [
+201326592,
+959463461
+]
+},
+{
+"name": "andi8",
+"words": 2,
+"cycles": 11,
+"active": 16,
+"exec": 576,
+"service": 576,
+"write": 512,
+"pred_pop": 20736,
+"drain": 9,
+"program": [
+201326592,
+957366332
+]
+},
+{
+"name": "abs8",
+"words": 2,
+"cycles": 12,
+"active": 17,
+"exec": 640,
+"service": 640,
+"write": 512,
+"pred_pop": 23040,
+"drain": 9,
+"program": [
+201326592,
+1044398080
+]
+},
+{
+"name": "sext8",
+"words": 2,
+"cycles": 11,
+"active": 16,
+"exec": 576,
+"service": 576,
+"write": 512,
+"pred_pop": 20736,
+"drain": 9,
+"program": [
+201326592,
+1045446663
+]
+},
+{
+"name": "predicate_family",
+"words": 10,
+"cycles": 19,
+"active": 24,
+"exec": 1088,
+"service": 1088,
+"write": 576,
+"pred_pop": 12144,
+"drain": 9,
+"program": [
+201326592,
+216006662,
+217055296,
+203423744,
+210763781,
+209715204,
+211812355,
+206571521,
+219152384,
+942686208
+]
+},
+{
+"name": "reduce_then_bcast_pe8",
+"words": 3,
+"cycles": 102,
+"active": 100,
+"exec": 1088,
+"service": 4736,
+"write": 512,
+"pred_pop": 36864,
+"drain": 9,
+"program": [
+201326592,
+973078528,
+1048625152
+]
+},
+{
+"name": "bcast_indexed8",
+"words": 3,
+"cycles": 12,
+"active": 17,
+"exec": 640,
+"service": 640,
+"write": 512,
+"pred_pop": 23040,
+"drain": 9,
+"program": [
+201326592,
+114294798,
+1054916608
+]
+},
+{
+"name": "patch_move_e8",
+"words": 4,
+"cycles": 29,
+"active": 33,
+"exec": 1600,
+"service": 1600,
+"write": 512,
+"pred_pop": 57600,
+"drain": 8,
+"program": [
+201326592,
+116391938,
+1043382272,
+116391937
+]
+},
+{
+"name": "ldg_tile_and_burst",
+"words": 3,
+"cycles": 16,
+"active": 21,
+"exec": 640,
+"service": 640,
+"write": 576,
+"pred_pop": 23040,
+"drain": 9,
+"program": [
+201326592,
+234889304,
+1040195800
+]
+},
+{
+"name": "type2_import_repl_export",
+"words": 3,
+"cycles": 37,
+"active": 42,
+"exec": 2240,
+"service": 2240,
+"write": 1088,
+"pred_pop": 80640,
+"drain": 9,
+"program": [
+201326592,
+259244032,
+257208560
+]
+},
+{
+"name": "repeat_nested_multiword",
+"words": 7,
+"cycles": 74,
+"active": 79,
+"exec": 4160,
+"service": 4160,
+"write": 4096,
+"pred_pop": 149760,
+"drain": 9,
+"program": [
+201326592,
+108004355,
+0,
+106957825,
+0,
+405815296,
+454066192
+]
+},
+{
+"name": "nop_run",
+"words": 5,
+"cycles": 8,
+"active": 13,
+"exec": 192,
+"service": 192,
+"write": 128,
+"pred_pop": 6912,
+"drain": 9,
+"program": [
+201326592,
+0,
+0,
+0,
+137379840
+]
+},
+{
+"name": "rep_l0_x4_body2",
+"words": 5,
+"cycles": 37,
+"active": 42,
+"exec": 2112,
+"service": 2112,
+"write": 2048,
+"pred_pop": 76032,
+"drain": 9,
+"program": [
+201326592,
+106957825,
+0,
+405815296,
+405815296
+]
+},
+{
+"name": "rep_l0_x4_body3",
+"words": 6,
+"cycles": 53,
+"active": 58,
+"exec": 3136,
+"service": 3136,
+"write": 3072,
+"pred_pop": 112896,
+"drain": 9,
+"program": [
+201326592,
+106957826,
+0,
+405815296,
+405815296,
+405815296
+]
+},
+{
+"name": "rep_l0_x4_body5",
+"words": 8,
+"cycles": 85,
+"active": 90,
+"exec": 5184,
+"service": 5184,
+"write": 5120,
+"pred_pop": 186624,
+"drain": 9,
+"program": [
+201326592,
+106957828,
+0,
+405815296,
+405815296,
+405815296,
+405815296,
+405815296
+]
+},
+{
+"name": "rep_l0_x4_body2_w1",
+"words": 5,
+"cycles": 13,
+"active": 18,
+"exec": 576,
+"service": 576,
+"write": 512,
+"pred_pop": 20736,
+"drain": 9,
+"program": [
+201326592,
+106957825,
+0,
+3162112,
+3162112
+]
+},
+{
+"name": "rep_l0_x4_body2_w1_tail",
+"words": 6,
+"cycles": 15,
+"active": 20,
+"exec": 640,
+"service": 640,
+"write": 576,
+"pred_pop": 23040,
+"drain": 9,
+"program": [
+201326592,
+106957825,
+0,
+3162112,
+3162112,
+3162112
+]
+},
+{
+"name": "rep_l0_x4_body1_tail",
+"words": 5,
+"cycles": 25,
+"active": 30,
+"exec": 1344,
+"service": 1344,
+"write": 1280,
+"pred_pop": 48384,
+"drain": 9,
+"program": [
+201326592,
+106957824,
+0,
+405815296,
+405815296
+]
+},
+{
+"name": "rep_l0_x4_body2_tail",
+"words": 6,
+"cycles": 41,
+"active": 46,
+"exec": 2368,
+"service": 2368,
+"write": 2304,
+"pred_pop": 85248,
+"drain": 9,
+"program": [
+201326592,
+106957825,
+0,
+405815296,
+405815296,
+405815296
+]
+},
+{
+"name": "rep_l1_x2_l0_x4_body1",
+"words": 6,
+"cycles": 42,
+"active": 47,
+"exec": 2112,
+"service": 2112,
+"write": 2048,
+"pred_pop": 76032,
+"drain": 9,
+"program": [
+201326592,
+108004354,
+0,
+106957824,
+0,
+405815296
+]
+},
+{
+"name": "rep_l1_x3_l0_x4_body1",
+"words": 6,
+"cycles": 61,
+"active": 66,
+"exec": 3136,
+"service": 3136,
+"write": 3072,
+"pred_pop": 112896,
+"drain": 9,
+"program": [
+201326592,
+108005378,
+0,
+106957824,
+0,
+405815296
+]
+},
+{
+"name": "rep_l1_x2_l0_x4_body2",
+"words": 7,
+"cycles": 74,
+"active": 79,
+"exec": 4160,
+"service": 4160,
+"write": 4096,
+"pred_pop": 149760,
+"drain": 9,
+"program": [
+201326592,
+108004355,
+0,
+106957825,
+0,
+405815296,
+405815296
+]
+},
+{
+"name": "rep_l1_x2_pre_l0_x4_body1",
+"words": 7,
+"cycles": 49,
+"active": 54,
+"exec": 2624,
+"service": 2624,
+"write": 2560,
+"pred_pop": 94464,
+"drain": 9,
+"program": [
+201326592,
+108004355,
+0,
+405815296,
+106957824,
+0,
+405815296
+]
+},
+{
+"name": "rep_l1_x2_l0_x4_body1_post",
+"words": 7,
+"cycles": 50,
+"active": 55,
+"exec": 2624,
+"service": 2624,
+"write": 2560,
+"pred_pop": 94464,
+"drain": 9,
+"program": [
+201326592,
+108004355,
+0,
+106957824,
+0,
+405815296,
+405815296
+]
+},
+{
+"name": "rep_l1_x2_body2_flat",
+"words": 5,
+"cycles": 21,
+"active": 26,
+"exec": 1088,
+"service": 1088,
+"write": 1024,
+"pred_pop": 39168,
+"drain": 9,
+"program": [
+201326592,
+108004353,
+0,
+405815296,
+405815296
+]
+}
+]
+}

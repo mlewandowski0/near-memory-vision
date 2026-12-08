@@ -1,0 +1,190 @@
+site_name: Cereals
+site_description: "Cereals: a bit-serial, near-memory pixel-processor array for computer vision. Interactive animations, workloads, and measured FPGA and 45 nm results."
+site_author: Maciej Lewandowski
+docs_dir: docs
+site_dir: build/docs-site
+# .html links, so that the built site also works when opened from a folder or a zip file.
+use_directory_urls: false
+repo_url: https://github.com/mlewandowski0/near-memory-vision
+repo_name: Cereals source
+edit_uri: ""
+copyright: "Cereals · CC BY-NC-SA 4.0"
+
+theme:
+  name: material
+  custom_dir: overrides
+  font:
+    text: IBM Plex Sans
+    code: IBM Plex Mono
+  icon:
+    logo: material/view-grid-outline
+    repo: fontawesome/brands/github
+  favicon: assets/favicon.svg
+  # One light theme, like the explainer: every animation is drawn on a light ground.
+  palette:
+    scheme: default
+    primary: custom
+    accent: custom
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - navigation.tracking
+    - toc.follow
+    - toc.integrate
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.tooltips
+
+extra_css:
+  - https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap
+  - cereals-widgets.css
+  - extra.css
+  - paper.css
+
+extra_javascript:
+  - js/mathjax.js
+  - https://unpkg.com/mathjax@3.2.2/es5/tex-mml-chtml.js
+  - js/cereals.js
+  - js/cereals-widgets.js
+  - js/cereals-edges-data.js
+  - js/cereals-showcase.js
+
+extra:
+  # Links from pages to files outside docs/ are rewritten to this repository by tools/docs/mkdocs_hooks.py.
+  source_url: https://github.com/mlewandowski0/near-memory-vision
+  generator: false
+
+hooks:
+  - tools/docs/mkdocs_hooks.py
+
+# Kept in docs/ for the public tree, but not pages of the site.
+exclude_docs: |
+  animations/
+  includes/
+  references.bib
+  data/
+  audits/
+
+not_in_nav: |
+  design_overview.md
+  current_results.md
+  DOCUMENTATION_STATUS.md
+  implementation_review.md
+  optical_flow_lkpyr.md
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.betterem
+  - pymdownx.caret
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.mark
+  - pymdownx.smartsymbols
+  - pymdownx.snippets:
+      auto_append:
+        - docs/includes/abbreviations.md
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.blocks.admonition
+  - pymdownx.blocks.details
+  - pymdownx.blocks.tab
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+plugins:
+  - search
+
+nav:
+  - Overview: index.md
+  - Technical Details: details.md
+  - Motivation:
+      - motivation/index.md
+      - Why compute at the pixel: motivation/why-pixel.md
+      - Pixel-processor arrays in five minutes: motivation/ppa-primer.md
+      - The memory problem at the pixel: motivation/memory-problem.md
+      - Vision workloads are heterogeneous: motivation/heterogeneous.md
+      - Where Cereals sits: motivation/related-work.md
+  - Design:
+      - design/index.md
+      - Memory is the chip: design/memory-first.md
+      - Three levels for three scopes: design/three-levels.md
+      - "One budget: resolution, state, precision": design/budget.md
+  - How it works:
+      - architecture/index.md
+      - Patches and patch memory: architecture/patches.md
+      - The programmer's view: architecture/programmers-view.md
+      - Type-1 bit-serial arithmetic: architecture/type1.md
+      - Predication: architecture/predication.md
+      - Neighbours, reductions, broadcast: architecture/communication.md
+      - Virtual patching: architecture/virtual-patching.md
+      - Type-2 shared MACs: architecture/type2.md
+      - Systolic mode: architecture/systolic.md
+      - Host, I/O and the CPU next door: architecture/host-io.md
+      - Programming model and ISA tour: architecture/programming-model.md
+  - Workloads:
+      - workloads/index.md
+      - Descriptor-in-Pixel: workloads/dip.md
+      - PixelRNN: workloads/pixelrnn.md
+      - Depth from focus with GBP: workloads/gbp-dff.md
+      - Pyramidal optical flow: workloads/pyrlk.md
+      - Foveated ViT encoder: workloads/fvit.md
+  - Results:
+      - results/index.md
+      - How to read our numbers: results/reading-numbers.md
+      - The 45 nm chip: results/area.md
+      - Memory vs parallelism: results/memory-vs-parallelism.md
+      - Performance on the KV260: results/performance.md
+      - Where the time goes: results/profile.md
+      - Energy: results/energy.md
+  - Build with it:
+      - guide/index.md
+      - Install and first kernel: guide/first-kernel.md
+      - "Hello, Cereals: two tutorial programs": guide/hello-cereals.md
+      - Algorithm development: algorithm_development.md
+      - Simulator programming guide: simulator_programming_guide.md
+      - Porting from SCAMP: guide/porting-from-scamp.md
+      - Run on a KV260: fpga_deployment.md
+      - Looking after a KV260: board_care.md
+  - Reference:
+      - reference/index.md
+      - Architecture: architecture.md
+      - ISA: ISA.md
+      - Controller: instruction_decoding_and_controller.md
+      - Type-2 compute: type2_compute.md
+      - Type-2 in depth: type2_in_depth.md
+      - Systolic walkthrough: systolic_walkthrough.md
+      - Systolic mode reference: systolic_array_mode.md
+      - Simulator ISA coverage: simulator_isa_coverage.md
+      - Glossary: reference/glossary.md
+      - FAQ: reference/faq.md
+      - Media gallery: visualizations.md
+      - References: reference/references.md
+  - Project:
+      - project/index.md
+      - Limitations and roadmap: project/limitations.md
+      - Give feedback: project/feedback.md
+      - Repository structure: repository_structure.md
+      - Cite: project/cite.md

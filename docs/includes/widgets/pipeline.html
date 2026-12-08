@@ -1,0 +1,24 @@
+<div class="lw">
+<figure class="wide" id="fig-pipeline">
+  <canvas id="pipe" width="1000" height="470" data-media="@assets/workloads/dip_drone_loop.webp" role="img" aria-label="Animation. Top: the sensor serialises a whole frame pixel by pixel over the off-chip link; the processor chip reassembles it and computes the result (PixelRNN: encodes it to a latent and decodes it; DIP: tracks features). Bottom: the computation runs inside the sensor chip, only its result crosses the link."></canvas>
+  <div class="controls">
+    <button type="button" id="pipe-replay">Replay</button>
+    <label for="sc-work">Workload</label>
+    <select id="sc-work"><option value="pixelrnn" selected>PixelRNN: encoder and decoder</option><option value="dip">DIP feature tracking: no decoder</option></select>
+    <label for="link">Link speed</label>
+    <select id="link"><option value="1">1 Gb/s</option><option value="2.5" selected>2.5 Gb/s (one MIPI lane)</option><option value="10">10 Gb/s (four lanes)</option></select>
+    <label for="res">Image size</label>
+    <select id="res"><option value="64" selected>64 × 64</option><option value="128">128 × 128</option><option value="240" hidden disabled>240 × 240</option><option value="256">256 × 256</option><option value="512">512 × 512</option></select>
+    <label for="sc-array">Array in the sensor</label>
+    <select id="sc-array"><option value="proto" selected>60 × 60 processors, as on the prototype</option><option value="grow">grows with the image (more processors)</option></select>
+    <label for="sc-clock">Array clock</label>
+    <select id="sc-clock"><option value="45nm" selected>375 MHz (45 nm projection)</option><option value="fpga">200 MHz (FPGA prototype)</option></select>
+  </div>
+  <p class="pipe-sum" id="st-sum" aria-live="polite">–</p>
+  <div class="chart-legend"><span><i style="background:#4393C3"></i>off-chip link</span><span><i style="background:var(--orange)"></i><span class="lg-kind">encoder</span> on four Arm cores</span><span><i style="background:var(--teal)"></i><span class="lg-kind">encoder</span> in the sensor's array</span><span id="lg-dec"><i style="background:#B9C2CE"></i>decoder on one Arm core, the same in both</span><span><i class="mark"></i><span id="lg-mark">the processor chip has what the decoder needs</span></span></div>
+  <div class="chart" id="chart-scale" role="img" aria-label="Timelines of the two pipelines at several image sizes; the table below gives the values"></div>
+  <p class="small" id="st-model"></p>
+  <figcaption>Top: the sensor reads its frames out pixel by pixel over the off-chip link; the processor chip rebuilds them in memory, runs the neural encoder to get a latent (the coloured vector) and the neural decoder to decide. Bottom: the encoder runs on a compute layer inside the sensor chip, only the latent crosses the link, and the processor chip runs only the decoder. Below, both pipelines at several image sizes, each with its own time scale (click one to select it). The black mark is the moment the processor chip has what the decoder needs: the frames encoded on its Arm cores, or the latent from the sensor. The bar ends at the decision; the decoder (grey) is the same in both pipelines. Reading out and digitising the pixels is common to both and left out of both. PixelRNN, a lip-reading network, takes 16 frames of 64 × 64 pixels, 65,536 B, and encodes them into a latent of 3,584 B. DIP tracks point features in one 240 × 240 frame, the only size with a measured mapping, so it is shown at that size alone; it has no decoder, so its bars end when the feature positions reach the processor. Its animation plays every 28th frame of the synthetic drone clip that DIP is evaluated on (834 frames rendered at 240 × 240 and 833 frames per second, so it runs here far slower than real time), and the dots are the feature positions that the DIP reference computes for the frame being processed, which Cereals's output matches bit for bit. Arm-core times are measured on the KV260 at 64 × 64 (PixelRNN) and 240 × 240 (DIP); PixelRNN's larger sizes scale them with the pixels (model). In the sensor, the array time is the counted cycles of the program measured on the prototype, without its input loads, at 375 MHz (a 45 nm projection) or at the prototype's 200 MHz. By default the sensor's array has the same 3,600 processors as the prototype, so a larger image puts more pixels on each processor and multiplies its counted cycles; the other setting gives the sensor more processors, an array that grows with the image. Link times are the bytes divided by the link rate. The prototype's measured times are in the text below the chart and in the table. Hover over a segment for its value and how it was obtained.</figcaption>
+  <details class="small"><summary>Show the values as a table</summary><div class="table-wrap" id="table-scale"></div></details>
+</figure>
+</div>

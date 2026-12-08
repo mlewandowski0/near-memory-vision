@@ -1,0 +1,70 @@
+{
+ "gbp_dff": {
+  "title": "Depth from focus, then Gaussian belief propagation",
+  "file": "assets/workloads/gbp-dff_depth_from_focus.mp4",
+  "poster": "assets/workloads/gbp-dff_depth_from_focus_poster.png",
+  "duration": 46.0,
+  "caption": "Watch the right-hand panel during the sweep: it is what each PE keeps, the plane at which its pixels have been sharpest so far. The 32 frames themselves are measured and discarded. On blank surfaces such as the fridge door the focus response stays flat, so the array keeps only the strongest quarter of the peaks (it finds the threshold itself, by array-wide reductions) and fills in the rest coarse to fine. The bright frame at the image border is an artefact of the zero padding at the array edge. This is a rendering, not a screen capture: the focus panels are computed from the exact frames sent to the KV260, the 8 × 8 and 48 × 48 stages come from the integer reference that the array matches exactly in simulation, and the final 96 × 96 map is the board's output.",
+  "chapters": [
+   {
+    "t": 0,
+    "label": "The scene and its true depth"
+   },
+   {
+    "t": 4,
+    "label": "Focus sweep: 32 planes stream through the array"
+   },
+   {
+    "t": 20,
+    "label": "Raw depth from focus against the truth"
+   },
+   {
+    "t": 25,
+    "label": "Keep the strongest quarter (threshold found in the array)"
+   },
+   {
+    "t": 31,
+    "label": "GBP on the 8 × 8 patch grid"
+   },
+   {
+    "t": 35,
+    "label": "GBP at 48 × 48"
+   },
+   {
+    "t": 39,
+    "label": "GBP at 96 × 96: the KV260 output"
+   }
+  ],
+  "scene": "NYUv2 test image 195, 96 × 96, 32-plane simulated focal sweep",
+  "source": "tools/docs/media/gbp_dff_video.py (renders the S8 queue-mode board output of 3 Oct 2026)",
+  "facts": "Sensor frames: focal_stack.raw of the 3 Oct 2026 board run (SHA-256 a6541cb9…). Focus contract focus_fixed.streaming_focus (10-bit): threshold 34, 2,305 pixels kept, equal to the exported bundle's manifest. Pyramid 8 → 48 → 96 at 20 / 40 / 5 iterations (gbp_fixed.run_pipeline). Final map: KV260 output of the S8 program in queue mode (3 Oct 2026 board run, hashes checked against the frozen evidence), equal to the expected frames and to the integer reference byte for byte. No timing is shown in the clip."
+ },
+ "fvit_pass": {
+  "title": "One pass of the vision-transformer encoder",
+  "file": "assets/workloads/fvit_pass.mp4",
+  "poster": "assets/workloads/fvit_pass_poster.png",
+  "duration": 155.3,
+  "caption": "The foveated tokens, their placement on the patches, the latent returned by the board and the mask decoded from it.",
+  "chapters": [
+   {
+    "t": 0,
+    "label": "Tokens onto the array"
+   },
+   {
+    "t": 42.7,
+    "label": "Linear layers on the multiply–accumulate lanes"
+   },
+   {
+    "t": 62.2,
+    "label": "Attention: keys and values through the host"
+   },
+   {
+    "t": 134.7,
+    "label": "Six blocks, then the mask"
+   }
+  ],
+  "facts": "Schematic animation of the evaluated `fabric` mapping (hardware/fpga/sw/encoder_app/src/main.cpp): token t in patch t; Type-2 linear layers whose weights the host streams one tile per group of four outputs, written into every patch by one LDG.TILE; K and V read back and re-sent by the host as patch-shaped tiles; scores, softmax and P·V inside each patch; the residual stream stays in the array for all six blocks. Values: attention weights of block 5, head 0 from examples/baselines/fvit.hpp on REF_TOKENS (its latent equals REF_ENCODER_OUTPUT_T2); latent from the KV260 run of 5 Oct 2026 (setup-latent.i16, sha256 d7425484…, equal to the reference); mask = reference decoder logits > 0 (the board's decoder matches within 1e-4). Not timed; durations are not to scale.",
+  "scene": "fvit_pass",
+  "source": "docs/animations/fvit_scenes.py, fvit_attention_concept.py and fvit_video_scenes.py, joined by tools/docs/media/manim_sequence.py"
+ }
+}
