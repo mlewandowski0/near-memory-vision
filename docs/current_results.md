@@ -14,6 +14,6 @@ Dated reports under `research/paper/` keep the earlier campaigns with their own 
 firmware identities.
 
 The deployed design is now Cereals v1 (25 October 2026). Its reported numbers come from the final board
-session [`final_board_v1_20261025`](../research/paper/cereals_v1_2026_10/results/final_board_v1_20261025/README.md)
+session `final_board_v1_20261025`
 and are tabulated in [`software/README.md`](../software/README.md); the Results pages above will be refreshed
 from them.

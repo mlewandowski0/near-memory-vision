@@ -7,7 +7,7 @@ PixelRNN is a small binary convolutional recurrent network that condenses 16 fra
 
 !!! note "Two versions on this page"
     **The measured numbers on this page are Cereals v1's**: the 60 × 60-PE image, final board
-    session of 25 October 2026 ([`final_board_v1_20261025`](../../research/paper/cereals_v1_2026_10/results/final_board_v1_20261025/README.md)).
+    session of 25 October 2026 (`final_board_v1_20261025`).
     Cereals v1 runs the same task, 16 frames of 64 × 64 pixels with the published weights, with the
     frame-parallel "M1" mapping: nine 16 × 16-PE tiles hold nine different frames for the convolutions,
     in two rounds of seven and nine frames. Its program, contract and full results are in
@@ -100,7 +100,7 @@ timed interval.
 ## Results
 
 Cereals v1 against the A53 baseline, both measured on the same KV260 in the final board session of
-25 October 2026 ([`final_board_v1_20261025`](../../research/paper/cereals_v1_2026_10/results/final_board_v1_20261025/README.md))
+25 October 2026 (`final_board_v1_20261025`)
 {{ badge("measured") }}. One output is the 64 × 64 output map of one 16-frame sequence, from the float
 frames in host memory to the map in host memory; the classifier is outside every interval. **Median** is
 the median time per sequence in a continuous stream (five windows of 30 s); **sustained** is the window
@@ -230,7 +230,7 @@ energies are indicative, not a like-for-like ratio.
     bash examples/pixelrnn/run.sh reference build/pixelrnn /tmp/PixelRNN-upstream
     ```
 
-    The evaluated program is [`examples/pixelrnn`](../../examples/pixelrnn/README.md) built with the
+    The evaluated program is `examples/pixelrnn` built with the
     optimisation flags below; `run.sh sim` and `run.sh board` build an earlier, slower mapping of the same
     network. In the host simulator, `verify` checks every intermediate result of every frame against the
     reference and ends with `PIXELRNN PASS`:
@@ -263,8 +263,8 @@ the reference [`software/pixelrnn/reference/`](../../software/pixelrnn/reference
 
 The earlier 48 × 48 mapping described above:
 
-- Kernels and plane map: [`kernels.hpp`](../../examples/pixelrnn/kernels.hpp)
-- Host program (packing, schedule, readback, classifier): [`main.cpp`](../../examples/pixelrnn/main.cpp)
+- Kernels and plane map: `kernels.hpp`
+- Host program (packing, schedule, readback, classifier): `main.cpp`
 - Independent NumPy reference: [`reference.py`](../../software/pixelrnn/reference/reference.py) (moved from `examples/pixelrnn/`)
 - Model export from the authors' code: [`export.py`](../../software/pixelrnn/reference/export.py)
 - Its superseded CPU baseline (still used as an independent check): [`cpu.hpp`](../../examples/baselines/cpu.hpp)

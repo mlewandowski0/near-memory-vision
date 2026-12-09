@@ -7,7 +7,7 @@ Pyramidal Lucas–Kanade estimates motion from local image gradients, coarse to 
 
 !!! note "Two versions on this page"
     **The measured numbers on this page are Cereals v1's**: the 60 × 60-PE image, final board
-    session of 25 October 2026 ([`final_board_v1_20261025`](../../research/paper/cereals_v1_2026_10/results/final_board_v1_20261025/README.md)).
+    session of 25 October 2026 (`final_board_v1_20261025`).
     Cereals v1 runs the same algorithm at 180 × 180 (nine pixels per PE, one vector per 3 × 3-pixel
     block). Nine of its kernels were rewritten bit-exactly for v1, using two instructions added in the
     io-boost work that profiled this workload: XOP (a narrow source operand with a three-address write)
@@ -110,7 +110,7 @@ frame, so only one new frame, {{ num("pyrlk.sensor_bytes") }}, enters per field,
 ## Results
 
 Cereals v1 against the A53 baseline, both measured on the same KV260 in the final board session of
-25 October 2026 ([`final_board_v1_20261025`](../../research/paper/cereals_v1_2026_10/results/final_board_v1_20261025/README.md))
+25 October 2026 (`final_board_v1_20261025`)
 {{ badge("measured") }}, on a rendered drone sequence of 180 × 180 frames streaming at one new frame per
 field. One output is one 60 × 60 field, from the new frame in DRAM to the unpacked field in host memory;
 the previous frame is already in place. **Median** is the median time per field in a continuous stream
@@ -258,11 +258,11 @@ and the A53 baseline in [`software/pyrlk/ARM_A53/`](../../software/pyrlk/ARM_A53
 
 The earlier 48 × 48 program described above:
 
-- Stage generators, plane map and the bit-exact C reference: [`kernels.hpp`](../../examples/optical_flow/kernels.hpp)
-- Lucas–Kanade building blocks (products, solve, divider, warp): [`lk_kernels.hpp`](../../examples/optical_flow/lk_kernels.hpp)
-- Host program (tiling, schedule, readback, checks): [`main.cpp`](../../examples/optical_flow/main.cpp)
-- Independent NumPy reference: [`reference.py`](../../examples/optical_flow/reference.py)
-- Its CPU baseline: [`cpu_lkpyr.hpp`](../../examples/optical_flow/cpu_lkpyr.hpp)
+- Stage generators, plane map and the bit-exact C reference: `kernels.hpp`
+- Lucas–Kanade building blocks (products, solve, divider, warp): `lk_kernels.hpp`
+- Host program (tiling, schedule, readback, checks): `main.cpp`
+- Independent NumPy reference: `reference.py`
+- Its CPU baseline: `cpu_lkpyr.hpp`
 - A detailed walk-through of the program, stage by stage: [`lkpyr` in depth](../optical_flow_lkpyr.md)
 
 Next: [Foveated ViT encoder](fvit.md), the workload that needs the MAC lanes and the host.

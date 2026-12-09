@@ -16,11 +16,11 @@ arithmetic, and how each stage maps onto the ISA. The source is the reference:
 
 | File | Contents |
 |---|---|
-| [`examples/optical_flow/reference.py`](../examples/optical_flow/reference.py) | Independent NumPy specification, about 30 lines for the algorithm itself (`lkpyr()`) |
-| [`examples/optical_flow/kernels.hpp`](../examples/optical_flow/kernels.hpp) | Kernel generators for every stage, the plane map, and the bit-exact C reference `pyr::reference_lkpyr` |
-| [`examples/optical_flow/lk_kernels.hpp`](../examples/optical_flow/lk_kernels.hpp) | Lucas-Kanade building blocks: fine-level products, solve, divider, quarter-pixel warp |
-| [`examples/optical_flow/main.cpp`](../examples/optical_flow/main.cpp) | Host program: kernel cache, tiling, DMA, the stage schedule (`run_unit`), readback, checks |
-| [`examples/optical_flow/README.md`](../examples/optical_flow/README.md) | Contract and reproduction commands |
+| `examples/optical_flow/reference.py` | Independent NumPy specification, about 30 lines for the algorithm itself (`lkpyr()`) |
+| `examples/optical_flow/kernels.hpp` | Kernel generators for every stage, the plane map, and the bit-exact C reference `pyr::reference_lkpyr` |
+| `examples/optical_flow/lk_kernels.hpp` | Lucas-Kanade building blocks: fine-level products, solve, divider, quarter-pixel warp |
+| `examples/optical_flow/main.cpp` | Host program: kernel cache, tiling, DMA, the stage schedule (`run_unit`), readback, checks |
+| `examples/optical_flow/README.md` | Contract and reproduction commands |
 
 The earlier Flow192 program is kept as `hardware/fpga/sw/optical_flow_old/`.
 `lkpyr` reuses its driver and instruction encoding.
@@ -64,8 +64,8 @@ u   = (Sxy·Syt − Syy·Sxt) / det
 v   = (Sxy·Sxt − Sxx·Syt) / det
 ```
 
-These are exactly the expressions in `solve()` ([reference.py](../examples/optical_flow/reference.py)
-and `lk::build_solve` in [lk_kernels.hpp](../examples/optical_flow/lk_kernels.hpp)).
+These are exactly the expressions in `solve()` (reference.py
+and `lk::build_solve` in lk_kernels.hpp).
 
 ### Why a pyramid
 
@@ -98,7 +98,7 @@ is 3 PEs, a level-1 unit is one PE, and a fine unit is one pixel.
 
 The array is 48×48 PEs and the frame is 144×144, so each PE owns a 3×3 pixel block.
 PE memory is divided into nine **regions** of `RS = 111` planes
-([lk_kernels.hpp](../examples/optical_flow/lk_kernels.hpp): `R = 3, RS = 111, NREG = 9`),
+(lk_kernels.hpp: `R = 3, RS = 111, NREG = 9`),
 using 999 planes in total. Region `r` holds the pixel at offset `(r / 3, r % 3)`
 inside the PE's block:
 
@@ -106,7 +106,7 @@ inside the PE's block:
 frame[(py*3 + r/3), (px*3 + r%3)]  lives in PE (py, px), region r
 ```
 
-The host does this tiling in `tile_into_txbuf` ([main.cpp](../examples/optical_flow/main.cpp)):
+The host does this tiling in `tile_into_txbuf` (main.cpp):
 one 48×48-byte DMA frame per region, followed by one `LDG` kernel (a 3-word `REPEAT`
 of 8 `LDG`s) that writes the 8 bit planes of that region.
 
@@ -131,7 +131,7 @@ Per-PE quantities need only one copy per PE, not one per region, so they live at
 absolute plane addresses inside a particular region's chunk. For example, the flow
 field `FU_` / `FV_` (12 planes each) and the four grid-edge flags sit in chunk B of
 region 3. The coarse images `A1_`, `B1_`, `A2_`, `B2_` occupy the Q chunks of
-regions 1–4. Many `static_assert`s in [kernels.hpp](../examples/optical_flow/kernels.hpp)
+regions 1–4. Many `static_assert`s in kernels.hpp
 check that the temporaries of each stage do not overlap live data.
 
 ## 3. Fixed-point conventions
@@ -171,7 +171,7 @@ Going down a level multiplies the field by 3 because the unit shrinks by 3.
 ## 4. The LK solve on the array
 
 Every level uses the same five steps: products, window, normalise, solve, divide.
-In [main.cpp](../examples/optical_flow/main.cpp), `window_solve(box)` runs the last
+In main.cpp, `window_solve(box)` runs the last
 four as kernels `box → norm → solve → divu → divv`.
 
 ### 4.1 Gradients and products
@@ -335,9 +335,9 @@ Implementation details:
 
 ## 7. The full pipeline
 
-The stages below follow `run_unit` in [main.cpp](../examples/optical_flow/main.cpp).
+The stages below follow `run_unit` in main.cpp.
 Kernel names are those built in `build_kernels()`. The NumPy function `lkpyr()` in
-[reference.py](../examples/optical_flow/reference.py) follows the same order.
+reference.py follows the same order.
 
 ### 7.0 Load
 

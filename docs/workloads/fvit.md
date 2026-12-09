@@ -7,7 +7,7 @@ fViT runs the encoder of a small foveated vision transformer in the array, one t
 
 !!! note "Two versions on this page: a different model in v1"
     **The measured numbers on this page are Cereals v1's**: the 60 × 60-PE image, final board
-    session of 25 October 2026 ([`final_board_v1_20261025`](../../research/paper/cereals_v1_2026_10/results/final_board_v1_20261025/README.md)).
+    session of 25 October 2026 (`final_board_v1_20261025`).
     Cereals v1 runs a **different model** from the one described below, designed by N. Fry for this
     array (tinySTT v4, layout A; [`software/fvit/`](../../software/fvit/README.md) has the program, the
     contract and the full results):
@@ -78,7 +78,7 @@ Attention is the part that does not suit a pixel processor array: every token at
 
 The linear layers use the [Type-2 MAC lanes](../architecture/type2.md), because their weights are shared by all tokens and can be broadcast to every patch. The attention products QKᵀ and P·V differ for every pair of tokens, so they run bit-serially on the PEs, at the narrowest widths that are exact for every input: 13 bits for the scores and 9 bits for P·V.
 
-**Memory map.** All 1,024 planes of every PE are assigned, and several regions are reused by stages that never run at the same time (address map in [`address_map.h`](../../hardware/fpga/sw/encoder_app/src/address_map.h)):
+**Memory map.** All 1,024 planes of every PE are assigned, and several regions are reused by stages that never run at the same time (address map in `address_map.h`):
 
 <div class="ll-memmap" data-total="1024"
      data-segments='[["replicated token", 512, "#2266B0"], ["scratch", 188, "#4393C3"], ["scores", 128, "#C8641E"], ["residual", 18, "#14907A"], ["P·V sums", 49, "#E08214"], ["outputs", 48, "#7A4FA0"], ["weights", 65, "#B43C3C"], ["Type-2 misc.", 16, "#8C96A5"]]'></div>
@@ -109,7 +109,7 @@ In total it moves {{ num("fvit.bytes_in") }} into the array and {{ num("fvit.byt
 ## Results
 
 Cereals v1 against the A53 baseline, both measured on the same KV260 in the final board session of
-25 October 2026 ([`final_board_v1_20261025`](../../research/paper/cereals_v1_2026_10/results/final_board_v1_20261025/README.md))
+25 October 2026 (`final_board_v1_20261025`)
 {{ badge("measured") }}, on the tinySTT v4 model described in the note at the top of this page. One output
 is one encoder pass over a crop's 100 tokens, from the tokens in host memory to the 100 × 16 latent in host
 memory; **the tokeniser is outside the interval on every platform**, and each platform starts from its own
@@ -295,12 +295,12 @@ the reference arithmetic in [`software/fvit/reference/`](../../software/fvit/ref
 
 The earlier encoder described above:
 
-- [`main.cpp`](../../hardware/fpga/sw/encoder_app/src/main.cpp): the encoder program and its host orchestration; the compile-time flags in [`build.sh`](../../examples/utilization/hardware/build.sh) select the evaluated `fabric` variant.
-- [`kernels.h`](../../hardware/fpga/sw/encoder_app/src/kernels.h) and [`fvit_softmax_cf7.h`](../../hardware/fpga/sw/encoder_app/src/fvit_softmax_cf7.h): the array kernels; the softmax is generated from [`fvit_softmax_cf7.py`](../../simulation/examples/fvit_softmax_cf7.py).
-- [`address_map.h`](../../hardware/fpga/sw/encoder_app/src/address_map.h): the memory map.
+- `main.cpp`: the encoder program and its host orchestration; the compile-time flags in `build.sh` select the evaluated `fabric` variant.
+- `kernels.h` and `fvit_softmax_cf7.h`: the array kernels; the softmax is generated from [`fvit_softmax_cf7.py`](../../simulation/examples/fvit_softmax_cf7.py).
+- `address_map.h`: the memory map.
 - [`foveated_host.cpp`](../../hardware/fpga/linux/foveated_host.cpp): the tokenizer and the decoder on the host.
-- [`fvit.cpp`](../../examples/utilization/hardware/fvit.cpp): the timed harness; its superseded CPU baseline is in [`examples/baselines/`](../../examples/baselines/).
-- [`simulation/models/foveated_transformer/`](../../simulation/models/foveated_transformer/): the model, its int8 quantisation and the reference outputs.
+- `fvit.cpp`: the timed harness; its superseded CPU baseline is in [`examples/baselines/`](../../examples/baselines/).
+- `simulation/models/foveated_transformer/`: the model, its int8 quantisation and the reference outputs.
 
 The numbers on this page come from `docs/data/numbers.json`. The measured ones are Cereals v1's (final board session of 25 October 2026); the figures in the note labelled "Earlier image" describe the 30 September 2026 release (bitstream `09055c58`). Hover over a number for its boundary and source.
 

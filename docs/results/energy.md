@@ -4,7 +4,7 @@ Cereals v1 uses less total energy per output than the A53's lowest-energy config
 {: .lead }
 
 The numbers come from the final board session of Cereals v1, 25 October 2026
-([`final_board_v1_20261025`](../../research/paper/cereals_v1_2026_10/results/final_board_v1_20261025/README.md)).
+(`final_board_v1_20261025`).
 The protocol is described in [how to read our numbers](reading-numbers.md#energy-on-the-board).
 
 ## How energy is measured

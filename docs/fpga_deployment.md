@@ -16,11 +16,11 @@ to 36 °C, not across process, voltage, temperature or other boards. The image i
 run on it are under [`software/`](../software/README.md).
 
 The previous image, the **30 September 2026 release** in
-[`hardware/fpga/release_200mhz_2026_09_30/`](../hardware/fpga/release_200mhz_2026_09_30/README.md)
+`hardware/fpga/release_200mhz_2026_09_30/`
 (48 × 48 PEs, bitstream `09055c58…`, tag `fpga-200mhz-20260930`), is legacy. Its RTL is in
 `hardware/legacy/rtl_48x48_20260930/`. It runs at 200 MHz and at 166.67 MHz; 200 MHz needs the
 driver built with `make -C hardware/fpga/linux module-200mhz`, and its
-[QUICKSTART](../hardware/fpga/release_200mhz_2026_09_30/QUICKSTART.md) walks through loading it.
+QUICKSTART walks through loading it.
 Most measurements on this site still come from it, and say so; [performance](results/performance.md)
 gives them. Older images (7 September at 166.67 MHz, 4 September at 187.5 MHz) are earlier
 implementation snapshots.

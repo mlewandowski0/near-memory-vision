@@ -7,7 +7,7 @@ GBP-DFF turns a sweep of 32 differently focused frames into a dense depth map wi
 
 !!! note "Two versions on this page"
     **The measured numbers on this page are Cereals v1's**: the 60 × 60-PE image, final board
-    session of 25 October 2026 ([`final_board_v1_20261025`](../../research/paper/cereals_v1_2026_10/results/final_board_v1_20261025/README.md)).
+    session of 25 October 2026 (`final_board_v1_20261025`).
     Cereals v1 runs program stage S11 on a 120 × 120 focal stack, four pixels per PE, solved on a
     10 × 10 → 60 × 60 → 120 × 120 pyramid with 20, 40 and 5 iterations. It keeps the 1,024-plane map of
     the earlier program and uses two instructions added in the io-boost work that profiled this workload,
@@ -96,7 +96,7 @@ The host does no arithmetic, and it reads nothing back before the final map. The
 ## Results
 
 Cereals v1 against the A53 baseline, both measured on the same KV260 in the final board session of
-25 October 2026 ([`final_board_v1_20261025`](../../research/paper/cereals_v1_2026_10/results/final_board_v1_20261025/README.md))
+25 October 2026 (`final_board_v1_20261025`)
 {{ badge("measured") }}, on the NYU Depth v2 case nyu0195 (every case runs the same program; only the bytes
 differ). One output is one 120 × 120 depth map, from the 32-frame stack in host memory to the depth bytes
 in host memory. **Median** is the median time per depth map in a continuous stream (five windows of 30 s);
@@ -271,9 +271,9 @@ RTL replay in [`cereals/`](../../software/gbp_dff/cereals/README.md) and the A53
 - [`gbp_fixed.py`](../../tools/belief_propagation/gbp_fixed.py): the integer GBP reference that the array matches bit for bit.
 - [`gbp_cereals_pipeline.py`](../../tools/belief_propagation/gbp_cereals_pipeline.py): the program builder, with the memory map, the segments and the lock-step check against the reference; [`gbp_cereals.py`](../../tools/belief_propagation/gbp_cereals.py) holds its arithmetic macros.
 - [`gbp_cereals_fast.py`](../../tools/belief_propagation/gbp_cereals_fast.py): faster rewrites with the same output, memory map and launches; the earlier image ran stage S8, Cereals v1 runs S11.
-- [`export_gbp_pipeline.py`](../../tools/belief_propagation/export_gbp_pipeline.py) and [`gbp_native_runner.cpp`](../../tools/belief_propagation/gbp_native_runner.cpp): the bundle exporter and the host runner (host simulator or KV260).
+- [`export_gbp_pipeline.py`](../../tools/belief_propagation/export_gbp_pipeline.py) and `gbp_native_runner.cpp`: the bundle exporter and the host runner (host simulator or KV260).
 - [`gbp_cpu.cpp`](../../tools/belief_propagation/gbp_cpu.cpp): the CPU baseline of the earlier measurement. [`build_nyuv2_dff_set.py`](../../tools/belief_propagation/build_nyuv2_dff_set.py) and [`run_fixed_point_poc.py`](../../tools/belief_propagation/run_fixed_point_poc.py): the NYU Depth v2 focal-sweep data.
-- [`examples/belief_propagation/`](../../examples/belief_propagation/) holds the earlier discrete belief-propagation kernels, not this program.
+- `examples/belief_propagation/` holds the earlier discrete belief-propagation kernels, not this program.
 
 The numbers on this page come from `docs/data/numbers.json`. The measured ones are Cereals v1's (final board session of 25 October 2026); the figures in the notes labelled "Earlier image" describe the 30 September 2026 release (bitstream `09055c58`). Hover over a number for its boundary and source.
 

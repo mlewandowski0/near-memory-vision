@@ -6,7 +6,7 @@ Five vision workloads run on the prototype, each checked bit for bit against an 
 !!! note "Cereals v1 numbers, earlier mappings"
     **The times, speed-ups and energies on these pages are Cereals v1's**: the deployed 60 × 60-PE
     image, measured in the final board session of 25 October 2026
-    ([`final_board_v1_20261025`](../../research/paper/cereals_v1_2026_10/results/final_board_v1_20261025/README.md))
+    (`final_board_v1_20261025`)
     against competent A53 baselines on the same chip. Cereals v1 runs every workload at a size that fills
     the 60 × 60 array exactly: DIP setting S10 at 240 × 240 (16 pixels per PE), PyrLK from 180 × 180
     frames to a 60 × 60 field, PixelRNN at 64 × 64 (the M1 mapping), GBP-DFF stage S11 at 120 × 120, and

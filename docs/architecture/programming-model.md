@@ -59,7 +59,7 @@ kernels and moves data rather than submitting individual operations.
 |---|---|---|
 | Python `KernelBuilder` | algorithm development: named registers, the functional SoC model, a cycle model calibrated against the RTL, a debugger, export to the board | [`simulation/cereals/`](../../simulation/cereals/), [algorithm development](../algorithm_development.md) |
 | Low-level Python IR and NumPy simulator | instruction-level work and validation | [`simulation/sim/`](../../simulation/sim/), [simulator guide](../simulator_programming_guide.md) |
-| C++ encoders and host simulator | production applications on the KV260 | [`hardware/fpga/sw/`](../../hardware/fpga/sw/), [`hardware/fpga/linux/`](../../hardware/fpga/linux/) |
+| C++ encoders and host simulator | production applications on the KV260 | `hardware/fpga/sw/`, [`hardware/fpga/linux/`](../../hardware/fpga/linux/) |
 
 The [first-kernel tutorial](../guide/first-kernel.md) starts with the Python builder.
 

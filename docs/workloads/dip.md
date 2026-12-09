@@ -7,7 +7,7 @@ Descriptor-in-Pixel (DIP) tracks point features with all of its state inside the
 
 !!! note "Two versions on this page"
     **The measured numbers on this page are Cereals v1's**: the 60 × 60-PE image, final board
-    session of 25 October 2026 ([`final_board_v1_20261025`](../../research/paper/cereals_v1_2026_10/results/final_board_v1_20261025/README.md)).
+    session of 25 October 2026 (`final_board_v1_20261025`).
     Cereals v1 runs setting S10, which follows the authors' released SCAMP-7 code (a blurred image,
     a 16-point isolation ring, two rounds of hill climbing), at 240 × 240 with 16 pixels per PE in
     63 planes each. Its program, contract and full results are in [`software/dip/`](../../software/dip/README.md).
@@ -105,7 +105,7 @@ stay cached in the instruction memory between frames.
 ## Results
 
 Cereals v1 against the A53 baseline, both measured on the same KV260 in the final board session of
-25 October 2026 ([`final_board_v1_20261025`](../../research/paper/cereals_v1_2026_10/results/final_board_v1_20261025/README.md))
+25 October 2026 (`final_board_v1_20261025`)
 {{ badge("measured") }}. One output is the 240 × 240 feature plane of one frame, in host memory; the
 descriptors stay where the tracker keeps them. **Median** is the median time per frame in a continuous
 stream (five windows of 30 s); **sustained** is the window span divided by the frames. Cereals runs at
@@ -229,7 +229,7 @@ ports in cereals-benchmarks run the older DIP v1.2 on a smaller frame
 !!! example "Earlier image: 30 September 2026 (48 × 48)"
     These commands reproduce the DIP v1.2 program described above, on the earlier image; they are not
     the Cereals v1 measurement. The DIP application in
-    [`hardware/fpga/sw/dip_app`](../../hardware/fpga/host/README.txt) has a host simulator that
+    `hardware/fpga/sw/dip_app` has a host simulator that
     runs all eight embedded sequences (synthetic camera motion over a photograph, a rendered drone flight
     and frame-interpolated footage; 144 × 144 and 48 × 48) and compares every frame bit for bit with the
     Python model. It takes a few minutes on a workstation:
@@ -266,10 +266,10 @@ Cereals v1 (measured):
 
 The earlier 48 × 48 program described above:
 
-- Kernels and plane map: [`dip_kernels.h`](../../hardware/fpga/host/dip_kernels.h)
-- Host program (tiling, launches, readback, checks): [`main.cpp`](../../hardware/fpga/host/main.cpp)
-- Bit-exact Python model, the ground truth: [`dip_model.py`](../../tools/dip/dip_model.py)
-- Synthetic camera sequences: [`camera_sim.py`](../../tools/dip/camera_sim.py)
-- Its superseded CPU baseline: [`dip.hpp`](../../examples/baselines/dip.hpp)
+- Kernels and plane map: `dip_kernels.h`
+- Host program (tiling, launches, readback, checks): `main.cpp`
+- Bit-exact Python model, the ground truth: `dip_model.py`
+- Synthetic camera sequences: `camera_sim.py`
+- Its superseded CPU baseline: `dip.hpp`
 
 Next: [PixelRNN](pixelrnn.md), the other workload ported from SCAMP.

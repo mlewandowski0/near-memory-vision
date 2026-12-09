@@ -4,7 +4,7 @@ Cereals v1 runs all five workloads faster than the four Cortex-A53 cores of the 
 {: .lead }
 
 All numbers on this page come from the final board session of Cereals v1, 25 October 2026
-([`final_board_v1_20261025`](../../research/paper/cereals_v1_2026_10/results/final_board_v1_20261025/README.md)).
+(`final_board_v1_20261025`).
 In that session the five Cereals workloads and the A53 baselines were built from one commit and measured
 with the protocol described in [how to read our numbers](reading-numbers.md#the-evaluated-image). The full rows,
 with window spreads and mean power, are in [`software/README.md`](../../software/README.md) and in each
