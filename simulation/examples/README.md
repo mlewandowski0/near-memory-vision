@@ -12,6 +12,7 @@ complexity:
 |---|---|
 | `threshold.py` | Predication, byte input/output, debugger, SoC report and native export |
 | `neighbourhood_dilation.py` | Four NEWS movements and a local spatial operation |
+| `edge_count.py` | Registers declared as memory ranges, a NEWS move, predication and a reduction: the program the site steps through |
 | `temporal_change.py` | PE-local state retained across multiple frame invocations |
 | `repeat_copy.py` | Compact structured REPEAT with signed raw-field address strides |
 | `fvit_softmax_cf7.py` | In-patch max/sum with NEWS and patch broadcast, predicated LUT and restoring division: the fViT host softmax reproduced bit-exactly on the fabric (CF7) |

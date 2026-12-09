@@ -20,7 +20,7 @@ Every number on this site is one of a few distinct kinds of evidence, marked wit
 
 The reported board results are those of **Cereals v1**, from its final board session on 25 October
 2026 ([`final_board_v1_20261025`](../../research/paper/cereals_v1_2026_10/results/final_board_v1_20261025/README.md)).
-The image is `cereals_lv1_200mhz` ([release](../../hardware/fpga/release_cereals_v1_2026_10_25/README.md)):
+The image is `cereals_lv1_200mhz` (to be released with the RTL):
 60 × 60 PEs in 10 × 10 patches, one double-pumped block RAM per patch, 128-bit streams and an I/O
 subsystem, with the array at {{ num("v1.clock") }} and the patch memories at 400 MHz. The Cortex-A53
 cores run at {{ num("v1.a53_clock") }}. All five Cereals workloads and the A53 baselines were built from

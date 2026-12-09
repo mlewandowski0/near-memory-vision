@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="paper.css">
+<!-- Stills of the hero animation for checking it without a display: copy into the built site and open
+     hero_stills.html?43000,50000 (times in ms). Frames are stepped by hand, 50 ms at a time. -->
+<body style="margin:0;background:#888">
+<div style="position:absolute;left:-3000px"><canvas id="cs-hero-array" width="1320" height="720" data-assets="assets/hero/"></canvas>
+<div id="cs-hero-timeline"></div><button id="cs-hero-play"></button><span id="cs-hero-note"></span><span id="cs-hero-mem"></span></div>
+<canvas id="sheet"></canvas>
+<script>
+var times = location.search.slice(1).split(',').map(Number), q = null;
+window.requestAnimationFrame = function (f) { q = f; };
+</script><script src="js/cereals-hero.js"></script>
+<script>window.addEventListener('load', function () { setTimeout(function () {
+  var cols = Math.min(3, times.length), rows = Math.ceil(times.length / cols), sw = 660, sh = 360,
+      sheet = document.getElementById('sheet'), g = sheet.getContext('2d'), src = document.getElementById('cs-hero-array'), now = 1000;
+  sheet.width = cols * sw; sheet.height = rows * (sh + 30);
+  g.fillStyle = '#fff'; g.fillRect(0, 0, sheet.width, sheet.height);
+  times.forEach(function (t, k) {
+    while (now - 1000 < t) { now += 50; var f = q; q = null; if (f) f(now); }
+    g.drawImage(src, (k % cols) * sw, Math.floor(k / cols) * (sh + 30), sw, sh);
+    g.fillStyle = '#000'; g.font = '14px sans-serif';
+    g.fillText((t / 1000) + ' s  ' + document.getElementById('cs-hero-note').textContent.slice(0, 80), (k % cols) * sw + 6, Math.floor(k / cols) * (sh + 30) + sh + 20);
+    g.fillStyle = '#fff';
+  });
+}, 1500); });</script>

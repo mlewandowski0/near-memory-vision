@@ -358,3 +358,8 @@
 .md-typeset ol.ll-chapters { display: flex; flex-wrap: wrap; flex-direction: row; justify-content: flex-start; }
 .md-typeset ol.ll-chapters > li { margin: 0; }
 .md-typeset .ll-video figcaption { text-align: left; }
+
+/* The draft notice on every documentation page (overrides/main.html). */
+.md-banner { background: #FFF6DD; color: #4A3B0A; border-bottom: 1px solid #E6D69A; }
+.md-banner__inner { margin: 0.5rem auto; font-size: 0.72rem; }
+.md-banner a { color: inherit; text-decoration: underline; }

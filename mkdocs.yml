@@ -52,6 +52,7 @@ extra_javascript:
   - js/cereals-widgets.js
   - js/cereals-edges-data.js
   - js/cereals-showcase.js
+  - js/cereals-hero.js
 
 extra:
   # Links from pages to files outside docs/ are rewritten to this repository by tools/docs/mkdocs_hooks.py.

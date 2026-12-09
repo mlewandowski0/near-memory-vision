@@ -1,14 +1,18 @@
 # FPGA deployment
 
-The deployed image is **Cereals v1**, released on 25 October 2026 in
-[`hardware/fpga/release_cereals_v1_2026_10_25/`](../hardware/fpga/release_cereals_v1_2026_10_25/README.md):
+!!! tip "Just want to run it?"
+    The bitstream is on the [Releases page](https://github.com/mlewandowski0/near-memory-vision/releases), and
+    [`hardware/fpga/kv260/`](https://github.com/mlewandowski0/near-memory-vision/tree/main/hardware/fpga/kv260) gives the five steps to load it and run a first program.
+
+The deployed image is **Cereals v1**, built on 25 October 2026 (its full release directory,
+`hardware/fpga/release_cereals_v1_2026_10_25/`, will be published with the RTL):
 60 × 60 PEs (10 × 10 patches), one double-pumped block RAM per patch, 128-bit AXI streams and the
 I/O subsystem, at 200 MHz for the array and 400 MHz for the patch memories. Its README gives the
 identity, the timing, the regressions and the board validation, and the commands to load it with the
 `tools/fpga/board/cereals_v1/` scripts. Its setup slack, +0.182 ns, is below the repository's
 0.250 ns guard band; the designer accepted it, and the image has been validated on one KV260 at up
 to 36 °C, not across process, voltage, temperature or other boards. The image is built with
-[`hardware/fpga/cereals_v1/`](../hardware/fpga/cereals_v1/README.md); the workload programs that
+`hardware/fpga/cereals_v1/` (to be released with the RTL); the workload programs that
 run on it are under [`software/`](../software/README.md).
 
 The previous image, the **30 September 2026 release** in

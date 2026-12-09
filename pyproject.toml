@@ -3,27 +3,34 @@ requires = ["setuptools>=64"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "massive-bowl-of-searials"
+name = "cereals"
 version = "0.0.0"
-description = "CEREALS bit-serial vision fabric, functional SoC model, RTL, and algorithm-development tools."
+description = "Cereals: simulator and algorithm-development tools for an open, digital pixel-processor array."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
     "numpy",
-    "matplotlib>=3.7",
-    "opencv-python",
-    "cocotb>=1.9",
-    "cocotb-tools",
+]
+
+[project.optional-dependencies]
+test = [
     "pytest>=7",
     "pytest-html",
-    "cocotbext-axi>=0.1.28",
-    "cairosvg>=2.9.0",
-    "drawsvg>=2.4.1",
-    "manim>=0.19.1",
+    "scipy",
+    "pandas>=2.3.3",
+    "opencv-python",
+    "matplotlib>=3.7",
+]
+docs = [
     "mkdocs>=1.6.1",
     "mkdocs-material>=9.7.6",
+    "pillow",
+]
+media = [                    # the animations under docs/animations
+    "manim>=0.19.1",
+    "drawsvg>=2.4.1",
+    "cairosvg>=2.9.0",
     "mkdocs-with-pdf>=0.9.3",
-    "pandas>=2.3.3",
 ]
 
 [tool.setuptools.packages.find]

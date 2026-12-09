@@ -1,15 +1,15 @@
 # Cite
 
-The paper describing Cereals is in preparation; a citation will be added here when it is public.
-Until then, please cite the repository:
+The paper is in preparation; this page will give its reference when it is public. Until then, please cite:
 
 ```bibtex
-@software{cereals,
-  title  = {Cereals: a Hierarchical Processor Array for Near-Memory Computer Vision},
-  author = {Lewandowski, Maciej and contributors},
+@misc{lewandowski2026cereals,
+  title  = {An Open, Digital Pixel-Processor Array for Near-Memory Computer Vision},
+  author = {Lewandowski, Maciej and Fry, Nicholas and Kim, Shinjeong and Davison, Andrew J. and
+            Kelly, Paul H. J. and Dudek, Piotr},
   year   = {2026},
-  url    = {https://github.com/mlewandowski0/near-memory-vision},
-  note   = {RTL, Python and C++ simulators, runtime and KV260 implementation}
+  note   = {Preprint in preparation},
+  url    = {https://github.com/mlewandowski0/near-memory-vision}
 }
 ```
 

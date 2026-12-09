@@ -40,7 +40,7 @@ compares the memory of every PE with the result of the Python simulator for the 
 ## The deployed configuration
 
 The deployed design is Cereals v1, the KV260 image of 25 October 2026
-([release](../../hardware/fpga/release_cereals_v1_2026_10_25/README.md)).
+(to be released with the RTL).
 
 | Quantity | Cereals v1 value |
 |---|---:|

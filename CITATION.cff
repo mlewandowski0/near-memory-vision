@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use Cereals, please cite it as below. A paper is in preparation."
+title: "An Open, Digital Pixel-Processor Array for Near-Memory Computer Vision"
+type: software
+authors:
+  - family-names: Lewandowski
+    given-names: Maciej
+  - family-names: Fry
+    given-names: Nicholas
+  - family-names: Kim
+    given-names: Shinjeong
+  - family-names: Davison
+    given-names: "Andrew J."
+  - family-names: Kelly
+    given-names: "Paul H. J."
+  - family-names: Dudek
+    given-names: Piotr
+year: 2026
+repository-code: "https://github.com/mlewandowski0/near-memory-vision"
+license: CC-BY-NC-SA-4.0

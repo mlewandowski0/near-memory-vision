@@ -12,11 +12,11 @@
     grid: "#E6E9EE",
     panel: "#F7F8FA",
     blue: "#1D4E89",      /* Primary academic accent (45 nm / links) */
-    orange: "#A62639",    /* Secondary academic accent (FPGA) */
+    orange: "#C8641B",    /* Secondary academic accent (FPGA) */
     teal: "#1D4E89",
     purple: "#5B4B8A",
     gold: "#B2841D",
-    rose: "#A62639",
+    rose: "#C8641B",
     green: "#2F6F4E",
     slate: "#646A73",
     border: "#B0B6BF",
@@ -768,19 +768,19 @@
     const reg = (n, off = 0, bits = null) => ({ name: n, a: R[n][0] + off, b: bits ?? R[n][1] - off });
     const I = reg("I"), P8 = reg("P", 0, 8), P = reg("P"), T8 = reg("T", 0, 8), T = reg("T"), E = reg("E"), MK = reg("M");
     const PROG = [
-      { op: "SETP", txt: "SETP", why: "enable all PEs" },
-      { op: "LDG", d: I, txt: "LDG I", why: "load frame from input buffer, one bit plane at a time" },
-      { op: "NEWS", d: P8, s: I, txt: "NEWS.E P ← I", why: "shift pixel east across patch borders into P" },
-      { op: "MOV", d: T8, s: I, txt: "MOV T ← I", why: "copy pixel into working register T" },
-      { op: "SUB", d: T, s: P, txt: "SUB T −= P", why: "10-bit signed difference to west neighbour" },
-      { op: "ABS", d: T, s: T, txt: "ABS T", why: "absolute value" },
-      { op: "SUBI", d: T, imm: 24, txt: "SUBI T −= 24", why: "compare with threshold" },
-      { op: "MOVP", s: reg("T", 9, 1), txt: "MOVP p ← T[9]", why: "predicate = sign bit" },
-      { op: "INVP", txt: "INVP", why: "p = 1 on edges" },
-      { op: "MOVI", d: E, imm: 255, txt: "MOVI E ← 255", why: "write 255 only where p = 1" },
-      { op: "STP", d: MK, txt: "STP M ← p", why: "save 1-bit edge mask" },
-      { op: "REDUCE", s: MK, txt: "REDUCE.SUM M", why: "central reducer counts edge pixels" },
-      { op: "STG", s: E, txt: "STG E", why: "send result to capture buffer" },
+      { op: "SETP", py: "b.setp()", txt: "SETP", why: "Every pixel is switched on, so the lines that follow run in all of them." },
+      { py: "b.load_u8(I)", op: "LDG", d: I, txt: "LDG I", why: "The frame is loaded into register I, one bit plane at a time." },
+      { py: "b.news(P.view(0, 8), I, EAST)", op: "NEWS", d: P8, s: I, txt: "NEWS.E P ← I", why: "Every pixel copies its west neighbour's value into P. The copy crosses patch borders." },
+      { py: "b.mov(T.view(0, 8), I)", op: "MOV", d: T8, s: I, txt: "MOV T ← I", why: "The pixel is copied into the working register T." },
+      { py: "b.sub(T, P)", op: "SUB", d: T, s: P, txt: "SUB T −= P", why: "T = pixel − west neighbour, computed one bit per cycle. The result is signed." },
+      { py: "b.abs(T, T)", op: "ABS", d: T, s: T, txt: "ABS T", why: "T becomes its absolute value: the size of the difference." },
+      { py: "b.subi(T, 24)", op: "SUBI", d: T, imm: 24, txt: "SUBI T −= 24", why: "Subtract the threshold 24. T is now negative where the difference is small." },
+      { py: "b.predicate_from(T, bit=9)", op: "MOVP", s: reg("T", 9, 1), txt: "MOVP p ← T[9]", why: "The sign bit of T becomes each pixel's predicate flag: 1 where there is no edge." },
+      { py: "b.invp()", op: "INVP", txt: "INVP", why: "The flag is inverted: it is now 1 on the edges." },
+      { py: "b.movi(E, 255)", op: "MOVI", d: E, imm: 255, txt: "MOVI E ← 255", why: "255 is written to E, but only in the pixels whose flag is 1: the edges." },
+      { py: "b.store_predicate(M)", op: "STP", d: MK, txt: "STP M ← p", why: "The flag is saved as the one-bit edge mask M." },
+      { py: "b.reduce(SUM, M)", op: "REDUCE", s: MK, txt: "REDUCE.SUM M", why: "The reducer adds up M over the whole array: the number of edge pixels." },
+      { py: "b.setp().store_u8(E)", op: "STG", s: E, txt: "STG E", why: "The edge image E leaves the array through the capture buffer." },
     ];
     const planes = (ins) => ({ LDG: 8, STG: 8, SETP: 1, INVP: 1, MOVP: 1, STP: 1, REDUCE: 1 })[ins.op] ?? ins.d.b;
     const stepCost = (ins) => ({ LDG: 10, STG: 9, REDUCE: 10 })[ins.op] ?? 1;
@@ -994,7 +994,7 @@
         ["P", "west",  "#5B4B8A"],
         ["T", "diff",  "#B57614"],
         ["E", "edge",  "#1E6B47"],
-        ["M", "mask",  "#A62639"],
+        ["M", "mask",  "#C8641B"],
       ];
 
       // Draw rows, active read/write highlights, numeric SRAM addresses, and bit cells
@@ -1060,7 +1060,7 @@
       const jSel = (sel.y % S) * S + (sel.x % S);
       m.strokeStyle = C.orange; m.lineWidth = 2;
       m.strokeRect(lab + jSel * cw - 0.5, topY - 1, cw + 1, DEPTH * rh + 2);
-      $("cscm-mem-title").textContent = `Patch (${col}, ${py}) SRAM — addresses 0–36 of 1,024`;
+      $("cscm-mem-title").textContent = `Memory of patch (${col}, ${py}): bits 0–36 of 1,024`;
     }
 
     function draw() {
@@ -1075,14 +1075,26 @@
       $("cscm-prog").innerHTML = PROG.map((pIns, k) => {
         const n = planes(pIns) * stepCost(pIns) + (pIns.op === "ABS" ? 1 : 0);
         const st = k < curPc ? "done" : k === curPc ? "now" : "";
-        return `<li class="${st}" data-pc="${k}" title="${pIns.why ?? ""}"><span>${pIns.txt}</span><span class="cost">${n}</span></li>`;
+        return `<li class="${st}" data-pc="${k}" title="${pIns.why ?? ""}"><span><span class="py">${pIns.py}</span><small>${pIns.txt}</small></span><span class="cost">${n}</span></li>`;
       }).join("");
-      const usFpga = (t / 200).toFixed(2), us45 = (t / 375).toFixed(2);
-      $("cscm-status").innerHTML = t === 0
-        ? `cycle <b>0</b> of ${T_END} (<b>0.00 µs</b> @ 200 MHz FPGA · <b>0.00 µs</b> @ 375 MHz 45 nm) · frame waits in the input buffer — press Run or step through`
+      document.querySelectorAll("#cs-pycode .cs-line").forEach((el) => {
+        const k = +el.dataset.pc;
+        el.classList.toggle("now", k === curPc);
+        el.classList.toggle("done", k < curPc);
+      });
+      const usFpga = (t / 200).toFixed(2);
+      const lineNo = Math.min(curPc, PROG.length - 1) + 1;
+      $("cscm-step").innerHTML = t === 0 ? "Ready"
+        : t >= T_END ? "Finished"
+        : `Line <b>${lineNo}</b> of ${PROG.length} <code>${ins ? ins.py : ""}</code>`;
+      $("cscm-status").textContent = t === 0
+        ? "Press Autopilot to watch the 13 lines run, or step through them one line at a time."
         : t >= T_END
-        ? `cycle <b>${t}</b> of ${T_END} (<b>${usFpga} µs</b> FPGA · <b>${us45} µs</b> 45 nm) · finished: 69 compute+reduce cycles + 152 I/O cycles`
-        : `cycle <b>${t}</b> of ${T_END} (<b>${usFpga} µs</b> FPGA · <b>${us45} µs</b> 45 nm) · <b>${ins ? ins.txt : "idle"}</b>${ins && planes(ins) > 1 && !micro[i].idle ? `, bit plane ${micro[i].k}` : ""}${ins && ins.why ? ` · ${ins.why}` : ""}`;
+        ? `The edge image is back in the capture buffer and the reducer has counted the edge pixels.`
+        : (ins && ins.why ? ins.why : "");
+      $("cscm-meta").innerHTML = `clock cycle <b>${t}</b> of ${T_END} · <b>${usFpga} µs</b> at 200 MHz` +
+        (ins && t > 0 && t < T_END && planes(ins) > 1 && !micro[i].idle ? ` · bit ${micro[i].k} of ${planes(ins)}` : "") +
+        (t >= T_END ? " · 69 cycles of computing, 152 of loading and returning the frame" : "");
       document.querySelectorAll("#cscm-views button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === view)));
       const sl = $("cscm-time"); sl.max = T_END; sl.value = t;
       $("cscm-back").disabled = $("cscm-backi").disabled = t === 0;
@@ -1104,13 +1116,24 @@
     }
 
     function go(nt) { t = Math.max(0, Math.min(T_END, nt)); draw(); }
-    function stop() { if (timer) clearInterval(timer); timer = null; $("cscm-run").textContent = "Run"; }
+    function stop() { if (timer) clearInterval(timer); timer = null; $("cscm-run").textContent = "▶ Autopilot"; }
+    /* Autopilot: every line of the program gets about the same time on screen, however many cycles it
+       takes; at the end it waits, then starts again. Any other control stops it. */
     function run() {
       if (timer) { stop(); return; }
-      if (t >= T_END) t = 0;
-      const hz = +$("cscm-speed").value, per = Math.max(1, Math.round(hz / 30));
-      $("cscm-run").textContent = "Pause";
-      timer = setInterval(() => { if (t >= T_END) { stop(); return; } go(t + per); }, 1000 / Math.min(hz, 30));
+      if (t >= T_END) go(0);
+      $("cscm-run").textContent = "❚❚ Pause";
+      follow = true;
+      let wait = 0, frac = 0;
+      timer = setInterval(() => {
+        if (wait > 0) { if (--wait === 0 && t >= T_END) go(0); return; }
+        if (t >= T_END) { wait = 80; return; }                       // hold the result for 4 s
+        const ticks = +$("cscm-speed").value;                          // 50 ms ticks per line
+        const p = Math.min(pcAt0(), PROG.length - 1);
+        const len = Math.max(1, (p + 1 < PROG.length ? pcStart(p + 1) : T_END) - pcStart(p));
+        frac += len / ticks;
+        if (frac >= 1) { const n = Math.floor(frac); frac -= n; go(t + n); }
+      }, 50);
     }
     const pcAt0 = () => { const i = running(t); return i >= 0 ? micro[i].pc : (t >= T_PROG ? PROG.length : 0); };
     $("cscm-run").addEventListener("click", run);
@@ -1124,7 +1147,14 @@
     $("cscm-reset").addEventListener("click", () => { stop(); follow = true; view = "I"; go(0); });
     $("cscm-time").addEventListener("input", (e) => { stop(); go(+e.target.value); });
     $("cscm-prog").addEventListener("click", (e) => { const li = e.target.closest("li"); if (!li) return; stop(); go(pcStart(+li.dataset.pc) + 1); });
-    $("cscm-speed").addEventListener("change", () => { if (timer) { stop(); run(); } });
+    const pyCode = document.getElementById("cs-pycode");
+    if (pyCode) pyCode.addEventListener("click", (e) => { const ln = e.target.closest(".cs-line"); if (!ln) return; stop(); go(pcStart(+ln.dataset.pc) + 1); });
+    if ("IntersectionObserver" in window && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+      let started = false;                                             // start once, when the simulation is first in view
+      new IntersectionObserver((es, ob) => {
+        if (!started && es.some((e) => e.isIntersecting)) { started = true; ob.disconnect(); if (!timer && t === 0) run(); }
+      }, { threshold: 0.5 }).observe($("cscm-chip"));
+    }
     const vb = $("cscm-views");
     vb.innerHTML = VIEWS.map(([n]) => `<button type="button" data-v="${n}" aria-pressed="false">${n === "p" ? "predicate p" : n}</button>`).join("");
     vb.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; view = b.dataset.v; follow = false; draw(); });
@@ -1288,7 +1318,7 @@
       if (stEl) {
         stEl.innerHTML =
           `step <b>${at + 1}</b> of ${steps.length} · cycle <b>${cycSoFar}</b> of ${TOTAL_CYC} ` +
-          `(<b>${(cycSoFar / 10).toFixed(2)} µs</b> @ 10 MHz SCAMP-5 · <b>${(cycSoFar / 20).toFixed(2)} µs</b> @ 20 MHz SCAMP-7) · ` +
+          `(<b>${(cycSoFar / 10).toFixed(2)} µs</b> at the 10 MHz of SCAMP-5 and SCAMP-7) · ` +
           `<b>${steps[at].code}</b> · ${steps[at].why}`;
       }
       $("cstoy-prog").innerHTML = steps.map((s, k) =>
@@ -1423,7 +1453,7 @@
     const SIZES = [64, 128, 256, 512];
     const DEC = { 64: 0.0168, 128: 0.0684, 256: 0.2716, 512: 1.1493 };
     const MHZ = { "45nm": 375, fpga: 200 };
-    const N0 = 64, RAW0 = 65536, OUT0 = 3584, CPU0 = 0.4822, CYC = 46628 - 792;
+    const N0 = 64, RAW0 = 65536, OUT0 = 3584, CPU0 = 0.531, CYC = 46628 - 792;   // CPU0: the encoder on a Jetson Nano (10 W) at 64 x 64, ms
 
     let activeSize = 64;
     let curModel = null;
@@ -1467,10 +1497,10 @@
           return `<div class="cs-pipe-size${sz === activeSize ? " is-active" : ""}" data-sz="${sz}">
             <div class="cs-pipe-size__top"><strong>${sz} × ${sz}</strong><span>${(m.convTotal / m.pixTotal).toFixed(1)}× faster</span></div>
             <div class="cs-pipe-row">
-              <div class="cs-pipe-row__lbl"><span>Off-sensor (Arm ×4)</span><span>${msf(m.convTotal)}</span></div>
+              <div class="cs-pipe-row__lbl"><span>Off-sensor (Jetson Nano)</span><span>${msf(m.convTotal)}</span></div>
               <div class="cs-pipe-track">
                 <div class="cs-pipe-seg" style="width:${pct(m.tLinkRaw)};background:#5A85B5" title="MIPI link: ${msf(m.tLinkRaw)}"></div>
-                <div class="cs-pipe-seg" style="width:${pct(m.tCpu)};background:${C.orange}" title="Arm encoder: ${msf(m.tCpu)}"></div>
+                <div class="cs-pipe-seg" style="width:${pct(m.tCpu)};background:${C.orange}" title="Jetson Nano encoder: ${msf(m.tCpu)}"></div>
                 <div class="cs-pipe-seg" style="width:${pct(m.tDec)};background:#9CA3AF" title="Host decoder: ${msf(m.tDec)}"></div>
               </div>
             </div>

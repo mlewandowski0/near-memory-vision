@@ -9,24 +9,37 @@ hide:
 <section class="cs-sec cs-sec--hero" id="top">
   <div class="cs-wrap">
     <header class="cs-hero-header">
-      <h1>Programmable, Near-Memory Pixel-Processor Array for On Sensor Computer Vision</h1>
-      <p class="cs-hero-subtitle">
-        A prototype digital pixel-processor array for near-memory computer vision running on an FPGA. Our goal is to provide a platform for developing near-memory computer vision algorithms: many previously published algorithms (for example, for SCAMP) can run directly on this array. Our design combines bit-serial processing with shared int8 MAC lanes, supporting classical tracking, dense optical flow, probabilistic depth inference, recurrent video encoders, CNNs, and vision transformers. It is 1.3× (Descriptor-in-Pixel) to 180× (PixelRNN) faster than competing near-memory platforms, and 1.23× faster than Jetson Nano (10 W) on average while spending 1.84× less above-idle energy. The design is open-source, with setup instructions in the <a href="https://github.com/mlewandowski0/near-memory-vision" target="_blank" rel="noopener">repository</a>; for more details or help, consult the repository or contact <a href="mailto:maciej.lewandowski@postgrad.manchester.ac.uk">Maciej Lewandowski</a> (main author).
-      </p>
+      <h1>An Open, Digital Pixel-Processor Array for Near-Memory Computer Vision</h1>
       <p class="cs-authors">
         <a href="mailto:maciej.lewandowski@postgrad.manchester.ac.uk">Maciej Lewandowski</a>,
         Nicholas Fry, Shinjeong Kim, Andrew J. Davison, Paul H. J. Kelly and Piotr Dudek
       </p>
       <p class="cs-affil">University of Manchester · Imperial College London</p>
+      <figure class="cs-hero-array">
+        <canvas id="cs-hero-array" width="1320" height="720" data-assets="assets/hero/" role="img" aria-label="A guided tour of the array. It starts as 60 by 60 processing elements showing the name Cereals. One element is drawn as a block diagram: 1,024 bits of memory, a 1-bit ALU, links to its four neighbours and shared multipliers. A program can split that memory between 4, 9 or 16 image locations per element, giving 120, 180 and 240 pixels a side. One location of 64 bits copies its east neighbour and subtracts it bit by bit, and the array shows the edges of the name. The tour ends with two applications: feature tracking at 4,050 frames per second, and optical flow at 1,900 fields per second, shown as colours and arrows on three moving objects."></canvas>
+        <figcaption>
+          <div class="cs-hero-ctl">
+            <button type="button" id="cs-hero-play" aria-label="Pause the animation">❚❚</button>
+            <div id="cs-hero-timeline" role="group" aria-label="Chapters of the animation; click or drag to move"></div>
+          </div>
+          <span id="cs-hero-note">60 × 60 processing elements.</span>
+          <span id="cs-hero-mem"></span>
+        </figcaption>
+      </figure>
+      <p class="cs-hero-subtitle">
+        <strong>Cereals</strong> is an open, digital pixel-processor array with the SCAMP programming model [@dudek2005scamp; @SCAMP]: 1,024 bits of memory per processing element, multi-resolution processing up to 240 × 240, and shared int8 multipliers for neural workloads, running on a 249 USD FPGA board.
+      </p>
       <div class="cs-btn-row">
-        <a class="cs-btn cs-btn--primary" href="#workloads">Interactive Workloads</a>
-        <a class="cs-btn" href="#results">Performance &amp; Comparisons</a>
-        <a class="cs-btn" href="#how-it-works">How It Works</a>
-        <a class="cs-btn" href="details.html">Technical Details &amp; Simulator</a>
-        <a class="cs-btn" href="https://github.com/mlewandowski0/near-memory-vision" target="_blank" rel="noopener">GitHub</a>
+        <a class="cs-btn cs-btn--primary" href="#workloads">What it runs</a>
+        <a class="cs-btn" href="#program">Simulator</a>
+        <a class="cs-btn" href="#how-it-works">How it works</a>
+        <a class="cs-btn" href="#results">Results</a>
+        <a class="cs-btn" href="details.html">Technical details</a>
+        <a class="cs-btn" href="https://github.com/mlewandowski0/near-memory-vision" target="_blank" rel="noopener">Code</a>
       </div>
       <p class="cs-hero-note">
-        All FPGA numbers measured end-to-end on Xilinx KV260 (249 USD board); 45 nm figures are post-layout estimates at 375 MHz (17.98 mm²).
+        In the repository: the simulator, the host runtime and the workload programs. The FPGA bitstream for the KV260 is <a href="https://github.com/mlewandowski0/near-memory-vision/releases">released</a>, with <a href="https://github.com/mlewandowski0/near-memory-vision/tree/main/hardware/fpga/kv260">five steps to run it</a>; the RTL will follow. To use the RTL before then, contact the
+        <a href="mailto:maciej.lewandowski@postgrad.manchester.ac.uk?subject=Cereals%20RTL">authors</a>.
       </p>
     </header>
   </div>
@@ -35,37 +48,37 @@ hide:
 <section class="cs-sec" id="workloads">
   <div class="cs-wrap">
     <div class="cs-sec-head cs-sec-head--center">
-      <h2>What Cereals Enables</h2>
+      <h2>What it runs</h2>
       <p>
-        Our design is a programmable fabric (in the style of SCAMP [@dudek2005scamp; @SCAMP; @bose_live_2023]) that allows running many different computer vision workloads. In the repository we have eight complete computer-vision workloads spanning classical, probabilistic, and neural algorithms. We show backward compatibility and competitive performance with approaches like SCAMP [@Chen2018Scamp5dVS], and show that our design allows running new workloads. Below we showcase some of these workloads — click on them to learn more:
+        Cereals is programmed like SCAMP [@dudek2005scamp; @SCAMP; @bose_live_2023]: one instruction stream, executed by every pixel at once. The repository holds the complete program for each workload below, with an independent reference it is checked against. The numbers on the tabs are measured on the KV260 FPGA board and compared with a Jetson Nano in its 10 W mode.
       </p>
     </div>
 
     <div class="cs-ws" id="cs-ws">
       <div class="cs-ws__tabs" role="tablist" aria-label="Vision workloads running on Cereals">
         <button class="cs-ws__btn is-active" type="button" role="tab" aria-selected="true" data-wl="dip">
-          <span class="cs-ws__btn-name">Point-Feature Detection &amp; Tracking</span>
-          <span class="cs-ws__btn-sub">Descriptor-in-Pixel · 4,050 fps</span>
+          <span class="cs-ws__btn-name">Feature tracking</span>
+          <span class="cs-ws__btn-sub">4,050 fps</span>
         </button>
         <button class="cs-ws__btn" type="button" role="tab" aria-selected="false" data-wl="pyrlk">
-          <span class="cs-ws__btn-name">Optical Flow</span>
-          <span class="cs-ws__btn-sub">PyrLK · 1,900 fps</span>
+          <span class="cs-ws__btn-name">Optical flow</span>
+          <span class="cs-ws__btn-sub">1,900 fields/s</span>
         </button>
         <button class="cs-ws__btn" type="button" role="tab" aria-selected="false" data-wl="gbp">
-          <span class="cs-ws__btn-name">Depth Map</span>
-          <span class="cs-ws__btn-sub">Depth from Focus algorithm · 658 maps/s</span>
+          <span class="cs-ws__btn-name">Depth from focus</span>
+          <span class="cs-ws__btn-sub">658 maps/s</span>
         </button>
         <button class="cs-ws__btn" type="button" role="tab" aria-selected="false" data-wl="fvit">
-          <span class="cs-ws__btn-name">Foveated Vision Transformer</span>
-          <span class="cs-ws__btn-sub">fViT · 574–1,052 fps</span>
+          <span class="cs-ws__btn-name">Vision transformer</span>
+          <span class="cs-ws__btn-sub">574 crops/s</span>
         </button>
         <button class="cs-ws__btn" type="button" role="tab" aria-selected="false" data-wl="pixelrnn">
-          <span class="cs-ws__btn-name">Convolutional Recurrent Neural Network</span>
-          <span class="cs-ws__btn-sub">PixelRNN · 34× vs. IMX500</span>
+          <span class="cs-ws__btn-name">Recurrent video encoder</span>
+          <span class="cs-ws__btn-sub">3,218 clips/s</span>
         </button>
         <button class="cs-ws__btn" type="button" role="tab" aria-selected="false" data-wl="cnns">
           <span class="cs-ws__btn-name">CNNs</span>
-          <span class="cs-ws__btn-sub">MobileNet &amp; MNIST · 58× vs. RETINE</span>
+          <span class="cs-ws__btn-sub">66.6 µs per digit</span>
         </button>
       </div>
 
@@ -73,164 +86,91 @@ hide:
 
         <!-- 1. DIP -->
         <div class="cs-ws__pane" data-wl="dip">
+          <div class="cs-ws__meta">
+            <h3>Feature tracking</h3>
+            <p>Descriptor-in-Pixel [@Bose_2025_CVPR] at 240 × 240. Each pixel keeps an 8-bit descriptor and follows it with bit-serial logic and neighbour moves; only feature coordinates leave the array. It is 1.3× faster than the published SCAMP-7 implementation. <a href="workloads/dip.html">Notes →</a></p>
+            <dl class="cs-nums">
+              <div><dt>4,050</dt><dd>frames per second</dd></div>
+              <div><dt>1.4×</dt><dd>faster than Jetson Nano</dd></div>
+              <div><dt>1.8×</dt><dd>less energy per frame than Jetson Nano</dd></div>
+            </dl>
+          </div>
+          <div class="cs-ws__media">
           <figure class="cs-player" id="fig-dip">
             <video data-auto src="assets/showcase/dip_tracking.mp4" poster="assets/showcase/dip_tracking_poster.jpg" muted loop playsinline preload="metadata" aria-label="Descriptor-in-Pixel feature tracking"></video>
+            <figcaption>The reference tracker on a simulated flight over an aerial photograph. It follows about 300 features; 16 are drawn, each with its whole path. Photograph: <a href="https://commons.wikimedia.org/wiki/File:Orthophoto_may_2023.jpg">Wikimedia Commons</a>, CC0.</figcaption>
           </figure>
-          <div class="cs-ws__meta">
-            <div class="cs-ws__desc">
-              <h3>Descriptor-in-Pixel (DIP) — 240 × 240 point-feature tracking</h3>
-              <p>Tracks point features at 240 × 240 using virtual patching (<em>V</em> = 16 pixels per PE) [@Bose_2025_CVPR]. Each pixel updates an 8-bit local descriptor with bit-serial logic and neighbour shifts, retaining tracker state on-array between frames and emitting only sparse feature coordinates.</p>
-              <p class="cs-ws__note">Full track history from birth over 512 frames using native DIP operands (<code>hyst=64</code>, <code>excl_r=7</code>, zero post-processing; 0.80 px median 60-frame error vs. ground truth). <a href="workloads/dip.html">Workload notes →</a></p>
-            </div>
-            <div class="cs-ws__stats">
-              <div class="cs-ws__stat">
-                <i class="cs-ws__stat-k">Throughput &amp; Latency</i>
-                <b>4,050 fps (FPGA)</b>
-                <span>0.25 ms/frame on KV260 · <b>7,775 fps</b> (0.13 ms) in 45 nm</span>
-              </div>
-              <div class="cs-ws__stat">
-                <i class="cs-ws__stat-k">vs. Baselines</i>
-                <b>6.0× vs. Arm A53 ×4</b>
-                <span>FPGA: 1.36× vs. Jetson Nano 10 W, 1.30× vs. SCAMP-7 · 45 nm: 1.30× vs. Orin 15 W, 2.50× vs. SCAMP-7</span>
-              </div>
-              <div class="cs-ws__stat">
-                <i class="cs-ws__stat-k">Energy per Frame</i>
-                <b>0.76 mJ (FPGA)</b>
-                <span>3.3× less than A53 ×4, 1.8× less than Nano 10 W · <b>0.24 mJ</b> in 45 nm (2.4× less than Orin 15 W)</span>
-              </div>
-            </div>
           </div>
         </div>
 
         <!-- 2. PyrLK -->
         <div class="cs-ws__pane is-hidden" data-wl="pyrlk">
+          <div class="cs-ws__meta">
+            <h3>Optical flow</h3>
+            <p>Three-level pyramidal Lucas–Kanade [@bouguet2001pyramidal] on 180 × 180 frames. Every element solves its own 2 × 2 system and keeps the previous frame in its memory. <a href="workloads/pyrlk.html">Notes →</a></p>
+            <dl class="cs-nums">
+              <div><dt>1,900</dt><dd>flow fields per second</dd></div>
+              <div><dt>1.7×</dt><dd>faster than Jetson Nano</dd></div>
+              <div><dt>2.1×</dt><dd>less energy per field than Jetson Nano</dd></div>
+            </dl>
+          </div>
+          <div class="cs-ws__media">
           <figure class="cs-player" id="fig-pyrlk">
             <video data-auto src="assets/showcase/pyrlk_flow.mp4" poster="assets/showcase/pyrlk_flow_poster.jpg" muted loop playsinline preload="none" aria-label="Pyramidal Lucas-Kanade optical flow"></video>
+            <figcaption>A fixed camera above a roundabout. Left: the 180 × 180 input. Right: the 60 × 60 flow field of the reference model, averaged over three frames; colour is direction, white is no motion. Video: <a href="https://commons.wikimedia.org/wiki/File:Roundabout_14_61.webm">Wikimedia Commons</a>, CC0.</figcaption>
           </figure>
-          <div class="cs-ws__meta">
-            <div class="cs-ws__desc">
-              <h3>Pyramidal Lucas–Kanade (PyrLK) — dense 60 × 60 optical flow</h3>
-              <p>Computes dense optical flow from consecutive 180 × 180 frames (<em>V</em> = 9) across a three-level pyramid [@bouguet2001pyramidal]. Each PE accumulates 26-bit gradient products and solves its own 2 × 2 linear system on-array while keeping both the previous frame and 12-bit flow state resident in local memory.</p>
-              <p class="cs-ws__note">Bit-exact 60 × 60 integer output (unmodified hardware spatial schedule + 1-bit on-array temporal state) on a 360° radial corridor flight vs. ground truth (0.058 px median EPE). <a href="workloads/pyrlk.html">Workload notes →</a></p>
-            </div>
-            <div class="cs-ws__stats">
-              <div class="cs-ws__stat">
-                <i class="cs-ws__stat-k">Throughput &amp; Latency</i>
-                <b>1,900 fps (FPGA)</b>
-                <span>0.53 ms/field on KV260 · <b>3,506 fps</b> (0.29 ms) in 45 nm</span>
-              </div>
-              <div class="cs-ws__stat">
-                <i class="cs-ws__stat-k">vs. Baselines</i>
-                <b>1.67× vs. Nano 10 W</b>
-                <span>FPGA: 3.45× vs. Arm A53 ×4 (1.81 ms) · 45 nm: 1.48× vs. Jetson Orin 15 W (0.42 ms)</span>
-              </div>
-              <div class="cs-ws__stat">
-                <i class="cs-ws__stat-k">Energy per Field</i>
-                <b>1.41 mJ (FPGA)</b>
-                <span>2.1× less than Nano 10 W (3.00 mJ) · <b>0.29 mJ</b> in 45 nm (4.4× less than Orin 15 W)</span>
-              </div>
-            </div>
           </div>
         </div>
 
         <!-- 3. GBP-DFF -->
         <div class="cs-ws__pane is-hidden" data-wl="gbp">
+          <div class="cs-ws__meta">
+            <h3>Depth from focus</h3>
+            <p>A depth map from a 32-frame focal sweep [@martel_DFF; @lewandowski_inpainting_2026], filled in by Gaussian belief propagation [@Ortiz2021visualGBP] at three resolutions within one program. <a href="workloads/gbp-dff.html">Notes →</a></p>
+            <dl class="cs-nums">
+              <div><dt>658</dt><dd>depth maps per second</dd></div>
+              <div><dt>0.9×</dt><dd>the speed of Jetson Nano</dd></div>
+              <div><dt>1.4×</dt><dd>less energy per map than Jetson Nano</dd></div>
+            </dl>
+          </div>
+          <div class="cs-ws__media">
           <figure class="cs-player" id="fig-gbp" data-chapters='[{"t":0.0,"label":"1. RGB focal sweep"},{"t":4.0,"label":"2. Scale 1: 10 × 10"},{"t":7.2,"label":"3. Scale 2: 60 × 60"},{"t":11.2,"label":"4. Scale 3: 120 × 120"},{"t":14.2,"label":"Final depth"}]'>
             <video data-auto src="assets/showcase/gbp_dff.mp4" poster="assets/showcase/gbp_dff_poster.jpg" muted loop playsinline preload="none" aria-label="Depth from focus with multi-resolution Gaussian belief propagation"></video>
           </figure>
-          <div class="cs-ws__meta">
-            <div class="cs-ws__desc">
-              <h3>Depth from Focus with Gaussian Belief Propagation (GBP-DFF)</h3>
-              <p>Reconstructs a dense 120 × 120 depth map from a 32-frame focal sweep [@martel_DFF; @lewandowski_inpainting_2026]. Each PE tracks its sharpest focal plane on the fly and inpaints textureless surfaces via multi-resolution Gaussian belief propagation [@Ortiz2021visualGBP]—dynamically switching virtual patching across 10 × 10 → 60 × 60 → 120 × 120 inside one program.</p>
-              <p class="cs-ws__note">NYU Depth v2 scene at 120 × 120; final output matches KV260 hardware bit for bit. <a href="workloads/gbp-dff.html">Workload notes →</a></p>
-            </div>
-            <div class="cs-ws__stats">
-              <div class="cs-ws__stat">
-                <i class="cs-ws__stat-k">Throughput &amp; Latency</i>
-                <b>658 maps/s (FPGA)</b>
-                <span>1.52 ms/map on KV260 · <b>1,240 maps/s</b> (0.81 ms) in 45 nm</span>
-              </div>
-              <div class="cs-ws__stat">
-                <i class="cs-ws__stat-k">vs. Baselines</i>
-                <b>3.5× vs. Arm A53 ×4</b>
-                <span>FPGA vs. A53 ×4 (5.28 ms) · 45 nm: 1.72× vs. Jetson Nano 10 W, matches Orin 15 W (0.83 ms)</span>
-              </div>
-              <div class="cs-ws__stat">
-                <i class="cs-ws__stat-k">Energy per Map</i>
-                <b>4.66 mJ (FPGA)</b>
-                <span>1.4× less than A53 ×4 &amp; Nano 10 W · <b>1.58 mJ</b> in 45 nm (1.6× less than Orin 15 W)</span>
-              </div>
-            </div>
           </div>
         </div>
 
         <!-- 4. fViT -->
         <div class="cs-ws__pane is-hidden" data-wl="fvit">
-          <div class="cs-fvit-box" id="fig-fvit">
-            <div class="cs-fvit-top">
-              <div class="cs-fvit-ctrl">
-                <span>Looped transformer passes:</span>
-                <div class="cs-seg" id="cs-fvit-passes" role="group" aria-label="Number of looped transformer passes">
-                  <button type="button" data-p="1">1</button>
-                  <button type="button" data-p="2">2</button>
-                  <button type="button" data-p="3">3 (fViT-3)</button>
-                  <button type="button" data-p="4">4</button>
-                  <button type="button" data-p="5">5</button>
-                  <button type="button" class="is-active" data-p="6">6 (fViT-6)</button>
-                </div>
-              </div>
-              <p class="cs-fvit-readout" id="cs-fvit-readout"></p>
-            </div>
-            <svg id="cs-fvit-pipe-svg" class="cs-svg-chart" viewBox="0 0 1000 175" role="img" aria-label="Foveated Vision Transformer dataflow on Cereals: 120x120 crop to 100 tokens mapped 1-to-1 onto 10x10 patches with looped Block A and Block B on 400 int8 MAC lanes emitting a 1.6 KB latent"></svg>
-            <div class="cs-fvit-examples">
-              <p class="cs-panel-label">Point-prompted segmentation examples <span>(strict int8 encoder crimson fill vs. float32 dashed blue contour · NYU Depth v2)</span></p>
-              <img src="assets/showcase/fvit_seg_examples.png" alt="Four real point-prompted segmentation examples comparing Cereals strict int8 encoder masks against float32 contours on framed painting, window blinds, laundry basket, and recycling bin" loading="lazy">
-            </div>
-            <div class="cs-fvit-charts">
-              <div>
-                <p class="cs-panel-label">(a) Accuracy vs. looped passes <span>(int8 hardware vs. float32 · 16,997 crops)</span></p>
-                <svg id="cs-fvit-acc-svg" class="cs-svg-chart" viewBox="0 0 490 250" role="img" aria-label="fViT COCO and SA-1B mIoU across 1 to 6 looped passes comparing exact int8 hardware against float32"></svg>
-              </div>
-              <div class="cs-fvit-charts__r">
-                <div class="cs-fvit-chart-head">
-                  <p class="cs-panel-label" style="margin:0">(b) Platform comparison <span>(selected pass budget)</span></p>
-                  <div class="cs-seg" id="cs-fvit-metric" role="group" aria-label="fViT comparison metric">
-                    <button type="button" class="is-active" data-m="mJ">Energy (mJ)</button>
-                    <button type="button" data-m="ms">Time (ms)</button>
-                  </div>
-                </div>
-                <svg id="cs-fvit-perf-svg" class="cs-svg-chart" viewBox="0 0 470 250" role="img" aria-label="fViT energy and latency across Arm A53, Jetson Nano, Jetson Orin, Cereals FPGA, and Cereals 45 nm"></svg>
-              </div>
-            </div>
-          </div>
           <div class="cs-ws__meta">
-            <div class="cs-ws__desc">
-              <h3>Foveated Vision Transformer (fViT-3 &amp; fViT-6) — first transformer on a PPA</h3>
-              <p>A quantised looped transformer encoder for point-prompted segmentation [@schmidt2025segment]: 100 foveated tokens are extracted on-array (+56 µs) and mapped 1-to-1 onto Cereals' 10 × 10 patches. Reusing just two weight sets (Block A once, Block B up to 5×; 82.9 KB total) keeps weights on-chip, runs matrix products on the 400 shared int8 MAC lanes (5.6× faster than bit-serial alone), and emits a 1.6 KB latent—27× smaller than the raw crop.</p>
-              <p class="cs-ws__note">Exact integer verification: 0 mismatches across 74.3M operations; int8 hardware stays within 0.015–0.020 mIoU of float32 across 613 COCO and 16,384 SA-1B test crops. <a href="workloads/fvit.html">Workload notes →</a></p>
-            </div>
-            <div class="cs-ws__stats">
-              <div class="cs-ws__stat">
-                <i class="cs-ws__stat-k">Throughput &amp; Latency</i>
-                <b>574 / 1,052 fps (FPGA)</b>
-                <span>1.74 / 0.95 ms (fViT-6 / fViT-3) · <b>1,050 / 1,887 fps</b> (0.95 / 0.53 ms) in 45 nm</span>
-              </div>
-              <div class="cs-ws__stat">
-                <i class="cs-ws__stat-k">vs. Baselines</i>
-                <b>1.73× vs. Arm A53 ×4</b>
-                <span>FPGA matches Jetson Nano 10 W (1.74 ms) · 45 nm: 1.83× vs. Nano 10 W (Orin 15 W: 0.76 ms)</span>
-              </div>
-              <div class="cs-ws__stat">
-                <i class="cs-ws__stat-k">Energy per Crop</i>
-                <b>4.58 / 2.47 mJ (FPGA)</b>
-                <span>1.75× less than Nano 10 W (8.02 mJ) · <b>0.84 / 0.53 mJ</b> in 45 nm (2.7× less than Orin 15 W)</span>
-              </div>
-            </div>
+            <h3>Vision transformer</h3>
+            <p>The encoder of a foveated vision transformer, after Segment This Thing [@schmidt2025segment]: 100 tokens, one per patch of the array, with the matrix products on the shared int8 multipliers. To our knowledge the first transformer on a pixel-processor array. <a href="workloads/fvit.html">Notes →</a></p>
+            <dl class="cs-nums">
+              <div><dt>574</dt><dd>crops per second</dd></div>
+              <div><dt>1.0×</dt><dd>the speed of Jetson Nano</dd></div>
+              <div><dt>1.8×</dt><dd>less energy per crop than Jetson Nano</dd></div>
+            </dl>
+          </div>
+          <div class="cs-ws__media">
+          <figure class="cs-still">
+            <img src="assets/showcase/fvit_masks.jpg" alt="Five photographs in three rows: the photograph divided into 100 boxes, small at the centre and large at the edge; the same photograph after tokenisation, sharp at the centre and coarse at the edge; and the predicted mask of the object at its centre" loading="lazy">
+            <figcaption>Five photographs the model was not trained on. Top: the crop and its 100 foveated tokens, small at the centre and large at the edge. Middle: what the array receives, every token reduced to 6 × 6 values. Bottom: the mask predicted from the encoder's output. The encoder is the one measured on the board, modelled bit for bit; the decoder is ours, a small network that runs on the host, trained on 18,000 COCO crops. Over 244 held-out objects the mean overlap with the true mask (IoU) is 0.71; the five shown lie between 0.67 and 0.88. Photographs: COCO val2017, CC BY 2.0 (<a href="assets/showcase/fvit_masks.json">sources</a>).</figcaption>
+          </figure>
           </div>
         </div>
 
         <!-- 5. PixelRNN -->
         <div class="cs-ws__pane is-hidden" data-wl="pixelrnn">
+          <div class="cs-ws__meta">
+            <h3>Recurrent video encoder</h3>
+            <p>PixelRNN [@So_2024_CVPR] turns 16 frames into a 3.5 KB latent inside the array, so only the latent crosses the link to the host. It is 34× faster than the same network on the Sony IMX500. <a href="workloads/pixelrnn.html">Notes →</a></p>
+            <dl class="cs-nums">
+              <div><dt>3,218</dt><dd>clips per second</dd></div>
+              <div><dt>1.7×</dt><dd>faster than Jetson Nano</dd></div>
+              <div><dt>2.4×</dt><dd>less energy per clip than Jetson Nano</dd></div>
+            </dl>
+          </div>
+          <div class="cs-ws__media">
           <div class="cs-pipe-box" id="fig-pixelrnn">
             <canvas id="cs-pipe-cv" width="1000" height="430" role="img" aria-label="Animated comparison of streaming 16 raw frames over an off-chip link versus encoding them inside the sensor and sending only a compact latent"></canvas>
             <div class="cs-pipe-controls">
@@ -262,124 +202,278 @@ hide:
             <div class="cs-chart-key">
               <span><i style="background:#1D4E89"></i>Cereals in-sensor encoder</span>
               <span><i style="background:#5A85B5"></i>MIPI off-chip link</span>
-              <span><i style="background:#A62639"></i>Arm ×4 encoder</span>
+              <span><i style="background:#C8641B"></i>Jetson Nano encoder</span>
               <span><i style="background:#9CA3AF"></i>Host decoder (same in both)</span>
             </div>
             <div class="cs-pipe-bars" id="cs-pipe-bars"></div>
           </div>
-          <div class="cs-ws__meta">
-            <div class="cs-ws__desc">
-              <h3>PixelRNN — recurrent in-sensor video encoder (16 frames → 3.5 KB latent)</h3>
-              <p>A binary convolutional recurrent encoder [@So_2024_CVPR] compresses 16 frames of lip-reading video inside the pixel array while keeping hidden state local in PE memory. Even the soft FPGA prototype beats Jetson AGX Orin (15 W) and runs 34× faster at 12.4× lower energy than Sony's IMX500.</p>
-              <p class="cs-ws__note">Interactive link and resolution explorer above; click any resolution card (64²–512²) to inspect time-to-decision scaling. <a href="workloads/pixelrnn.html">Workload notes →</a></p>
-            </div>
-            <div class="cs-ws__stats">
-              <div class="cs-ws__stat">
-                <i class="cs-ws__stat-k">Throughput &amp; Latency</i>
-                <b>3,218 seq/s (FPGA)</b>
-                <span>0.31 ms per 16-frame clip (51k fps) · <b>5,531 seq/s</b> (0.18 ms) in 45 nm</span>
-              </div>
-              <div class="cs-ws__stat">
-                <i class="cs-ws__stat-k">vs. Baselines</i>
-                <b>34× vs. IMX500</b>
-                <span>FPGA: 180× vs. SCAMP-5, 1.71× vs. Nano 10 W, 1.19× vs. Orin 15 W · 45 nm: 2.05× vs. Orin 15 W</span>
-              </div>
-              <div class="cs-ws__stat">
-                <i class="cs-ws__stat-k">Energy per Sequence</i>
-                <b>0.72 mJ (FPGA)</b>
-                <span>12.4× less than IMX500 (8.90 mJ), 2.4× less than Nano 10 W · <b>0.34 mJ</b> in 45 nm (2.8× less than Orin)</span>
-              </div>
-            </div>
           </div>
         </div>
 
-        <!-- 6. CNNs -->
         <div class="cs-ws__pane is-hidden" data-wl="cnns">
-          <div class="cs-cnn-grid">
-            <div class="cs-cnn-box">
-              <h4>MobileNet v1 (160 × 160 ImageNet)</h4>
-              <p>Exercises both execution modes on a network larger than on-chip SRAM: high-resolution early layers run bit-serially while pointwise convolutions use the 400 shared int8 MAC lanes.</p>
-              <div class="cs-cnn-nums">
-                Top-1: 65.23% int8 (67.97% fp32)<br>
-                FPGA: 14.8 ms (1.26× vs. Nano 10 W)<br>
-                45 nm: 9.97 ms · IMX500: 4.80 ms (224²)
-              </div>
-            </div>
-            <div class="cs-cnn-box">
-              <h4>Two-Layer Ternary MNIST CNN</h4>
-              <p>Reimplementation of the SCAMP-5 fully embedded digit classifier [@bose2020fully] (32 × 32 input, ternary weights), running purely on bit-serial PEs with zero analogue noise.</p>
-              <div class="cs-cnn-nums">
-                MNIST accuracy: 98.35%<br>
-                FPGA: 66.6 µs (4.1× vs. SCAMP-5)<br>
-                45 nm: 33.7 µs, 27.2 µJ (8.1× / 10× vs. SCAMP-5)
-              </div>
-            </div>
-            <div class="cs-cnn-box">
-              <h4>LeNet-5-like Digit CNN (RETINE)</h4>
-              <p>Reimplementation of the CEA RETINE macro-pixel sensor CNN [@millet20195500] (24 × 24 input), exploiting Cereals' finer granularity and flexible bit widths.</p>
-              <div class="cs-cnn-nums">
-                MNIST accuracy: 98.73%<br>
-                FPGA: 64.7 µs (58× vs. RETINE 3.77 ms)<br>
-                45 nm: 32.8 µs, 25.3 µJ (115× vs. RETINE)
-              </div>
-            </div>
-          </div>
           <div class="cs-ws__meta">
-            <div class="cs-ws__desc">
-              <h3>Convolutional Networks — comparing directly against SCAMP-5, RETINE &amp; IMX500</h3>
-              <p>Standard feed-forward CNNs run on the same fabric without hardware changes: Cereals outperforms SCAMP-5 by 8.1× (10× lower energy) and CEA RETINE by 115× in 45 nm, while illustrating the honest efficiency advantage of fixed CNN silicon (IMX500) on large feed-forward MobileNet.</p>
+            <h3>Convolutional networks</h3>
+            <p>Three CNNs run on the same array, each beside a published in-sensor result. On MobileNet the IMX500, a fixed CNN processor, is faster than Cereals.</p>
+            <dl class="cs-nums">
+              <div><dt>66.6 µs</dt><dd>ternary MNIST CNN</dd></div>
+              <div><dt>4.1×</dt><dd>faster than SCAMP-5</dd></div>
+              <div><dt>58×</dt><dd>faster than RETINE</dd></div>
+            </dl>
+          </div>
+          <div class="cs-ws__media">
+            <div class="cs-tablewrap">
+        <table class="cs-table">
+          <thead>
+            <tr><th>Network</th><th>Task</th><th class="r">Cereals, FPGA</th><th class="r">Cereals, 45 nm*</th><th class="r">Published in-sensor result</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Ternary CNN</strong> [@bose2020fully]</td><td>MNIST digits, 32 × 32, 98.35%</td><td class="r">66.6 µs</td><td class="r">33.7 µs<br>27.2 µJ</td><td class="r">SCAMP-5: 272 µs, 272 µJ</td></tr>
+            <tr><td><strong>LeNet-5-like CNN</strong> [@millet20195500]</td><td>MNIST digits, 24 × 24, 98.73%</td><td class="r">64.7 µs</td><td class="r">32.8 µs<br>25.3 µJ</td><td class="r">RETINE: 3.77 ms</td></tr>
+            <tr><td><strong>MobileNet v1</strong></td><td>ImageNet, 160 × 160, 65.23% top-1 in int8 (67.97% in float)</td><td class="r">14.8 ms<br>39.5 mJ</td><td class="r">9.97 ms<br>5.6 mJ</td><td class="r">IMX500 [@eki2021cnn]: 4.80 ms<br>(at 224 × 224)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="cs-figcap">*Post-layout estimate at 375 MHz. </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="cs-sec" id="program">
+  <div class="cs-wrap">
+    <div class="cs-sec-head cs-sec-head--center">
+      <h2>Simulation framework</h2>
+      <p>
+        Programs are written in Python and run in a simulator that counts their cycles; the same program is exported to the board. A register is a named range of each pixel's 1,024 bits, and every operation runs in all pixels at once.
+      </p>
+    </div>
+
+    <div class="cs-program">
+      <div>
+        <pre class="cs-code" id="cs-pycode"><code>b = KernelBuilder("edge_count")
+I = b.reg("I",  0,  8)          <span class="c"># the pixel</span>
+P = b.reg("P",  8, 18)          <span class="c"># its west neighbour</span>
+T = b.reg("T", 18, 28)          <span class="c"># their difference, signed</span>
+E = b.reg("E", 28, 36)          <span class="c"># the edge image</span>
+M = b.reg("M", 36, 37)          <span class="c"># the edge mask</span>
+
+<span class="cs-line" data-pc="0">b.setp()                        <span class="c"># every pixel takes part</span></span><span class="cs-line" data-pc="1">b.load_u8(I)                    <span class="c"># the frame arrives</span></span><span class="cs-line" data-pc="2">b.news(P.view(0, 8), I, EAST)   <span class="c"># copy the west neighbour</span></span><span class="cs-line" data-pc="3">b.mov(T.view(0, 8), I)</span><span class="cs-line" data-pc="4">b.sub(T, P)                     <span class="c"># T = I - west</span></span><span class="cs-line" data-pc="5">b.abs(T, T)</span><span class="cs-line" data-pc="6">b.subi(T, 24)                   <span class="c"># negative where |T| &lt; 24</span></span><span class="cs-line" data-pc="7">b.predicate_from(T, bit=9)      <span class="c"># sign bit: the non-edges</span></span><span class="cs-line" data-pc="8">b.invp()                        <span class="c"># invert: now the edges</span></span><span class="cs-line" data-pc="9">b.movi(E, 255)                  <span class="c"># write 255 there</span></span><span class="cs-line" data-pc="10">b.store_predicate(M)</span><span class="cs-line" data-pc="11">b.reduce(SUM, M)                <span class="c"># count the edges</span></span><span class="cs-line" data-pc="12">b.setp().store_u8(E)            <span class="c"># the edge image leaves</span></span></code></pre>
+      </div>
+      <div class="cs-program__side">
+        <h3>An edge detector in 13 lines</h3>
+        <p>Mark the pixels that differ from their west neighbour by at least 24, and count them. The five registers are the program's whole memory map: 37 of 1,024 bits.</p>
+        <p>The simulation below runs these 13 lines one at a time. The line being executed is highlighted here, and clicking a line jumps to it.</p>
+        <p><a class="cs-btn" href="#cs-sim-tabs">See the simulation ↓</a></p>
+        <p class="cs-figcap"><code>simulation/examples/edge_count.py</code>; a test checks it against NumPy at 60 × 60.</p>
+      </div>
+    </div>
+
+    <div class="cs-card" style="margin-bottom:24px" id="cs-sim-tabs">
+      <div class="cs-card__head">
+        <div>
+          <h3 class="cs-card__title">Simulation of the program above</h3>
+          <p class="cs-card__sub">Each line is one instruction, sent to every pixel. The second view runs the same program on a SCAMP-style analogue array [@dudek2005scamp; @SCAMP; @bose_live_2023].</p>
+        </div>
+        <div class="cs-seg" id="cs-sim-mode" role="group" aria-label="Interactive simulator view">
+          <button type="button" class="is-active" data-sim="cscm">Cereals</button>
+          <button type="button" data-sim="cstoy">SCAMP</button>
+        </div>
+      </div>
+
+      <div class="cs-sim-pane" data-sim="cscm">
+        <div class="cs-sim" id="cscm" tabindex="-1">
+          <div class="cs-narr" aria-live="polite">
+            <div class="cs-narr__step" id="cscm-step"></div>
+            <div class="cs-narr__say" id="cscm-status"></div>
+            <div class="cs-narr__meta" id="cscm-meta"></div>
+          </div>
+          <div class="controls cs-ctl">
+            <button type="button" class="primary" id="cscm-run">▶ Autopilot</button>
+            <button type="button" id="cscm-backi" title="Back one line of the program">← Previous line</button>
+            <button type="button" id="cscm-instr" title="Run the next line of the program">Next line →</button>
+            <button type="button" id="cscm-reset">Restart</button>
+            <input type="range" id="cscm-time" min="0" max="1" value="0" aria-label="Position in the program, in clock cycles">
+          </div>
+          <details class="cs-ctl-more">
+            <summary>Finer control</summary>
+            <div class="controls">
+              <button type="button" id="cscm-back" title="Back one clock cycle (,)">← one cycle</button>
+              <button type="button" id="cscm-cycle" title="Forward one clock cycle (.)">one cycle →</button>
+              <label for="cscm-speed">Autopilot speed</label>
+              <select id="cscm-speed"><option value="60">slow</option><option value="30" selected>normal</option><option value="10">fast</option></select>
             </div>
-            <div class="cs-ws__stats">
-              <div class="cs-ws__stat">
-                <i class="cs-ws__stat-k">Throughput &amp; Latency</i>
-                <b>15k fps digit CNNs</b>
-                <span>65–67 µs FPGA / 33–34 µs (30k fps) 45 nm · MobileNet v1: 14.8 ms (68 fps) FPGA / 9.97 ms (100 fps) 45 nm</span>
+          </details>
+          <div class="cs-cm-top">
+            <div>
+              <h4><span class="cs-n">1</span> The program <small>clock cycles per line on the right</small></h4>
+              <ol class="prog" id="cscm-prog"></ol>
+              <div class="check" id="cscm-check"></div>
+            </div>
+            <div>
+              <h4><span class="cs-n">2</span> The array <small>click a pixel to inspect it</small></h4>
+              <div class="views" id="cscm-views" role="group" aria-label="Displayed register"></div>
+              <canvas id="cscm-chip" width="560" height="560" tabindex="0" aria-label="The chip: sequencer, SIMD broadcast, 3 by 3 patches, buffers, and central reducer"></canvas>
+            </div>
+            <div>
+              <h4><span class="cs-n">3</span> <span id="cscm-mem-title">Memory of the selected patch</span></h4>
+              <canvas id="cscm-mem" width="460" height="450" aria-label="Patch memory: one row per SRAM bit-plane address (0 to 36), one column per PE"></canvas>
+              <div class="legend">
+                <span><i style="background:#F6C9A5"></i>word written</span>
+                <span><i style="background:#C8DBF0"></i>words read</span>
+                <span><i style="background:#111111"></i>bit = 1</span>
+                <span><i style="border:2px solid #C8641B"></i>selected PE</span>
               </div>
-              <div class="cs-ws__stat">
-                <i class="cs-ws__stat-k">vs. Baselines</i>
-                <b>8.1×–115× vs. PPAs</b>
-                <span>45 nm vs. SCAMP-5 (272 µs) &amp; CEA RETINE (3.77 ms); FPGA 1.26× vs. Nano 10 W on MobileNet (IMX500: 4.8 ms)</span>
-              </div>
-              <div class="cs-ws__stat">
-                <i class="cs-ws__stat-k">Energy per Inference</i>
-                <b>25–27 µJ (45 nm)</b>
-                <span>10× less than SCAMP-5 (272 µJ) on MNIST · MobileNet: 39.5 mJ FPGA (2× less than Nano 10 W), 5.6 mJ 45 nm chip</span>
-              </div>
+              <div class="pe" id="cscm-pe"></div>
             </div>
           </div>
         </div>
+        <p class="cs-figcap">A 3 × 3-patch corner of the array running the program above: 221 cycles with the frame transfers, 1.11 µs at 200 MHz. The last line's <code>setp()</code> (one cycle) is not animated.</p>
+      </div>
+
+      <div class="cs-sim-pane is-hidden" data-sim="cstoy">
+        <div class="cs-sim" id="cstoy">
+          <div class="status" id="cstoy-status"></div>
+          <div class="cs-toy-hw">
+            <div>
+              <h4>Hardware view: SCAMP-style array</h4>
+              <canvas id="cstoy-chip" width="440" height="300" tabindex="0" aria-label="SCAMP-style PPA: a controller and 18 by 18 processing elements; click one to select it"></canvas>
+            </div>
+            <div>
+              <h4 id="cstoy-pe-title">Hardware view: selected processing element</h4>
+              <canvas id="cstoy-pe" width="460" height="300" role="img" aria-label="Inside the selected SCAMP-style processing element: photodiode, analogue registers, ALU, flag and neighbour links"></canvas>
+            </div>
+          </div>
+          <h4 class="cs-toy-pv">Programmer view: one value per pixel</h4>
+          <div class="cs-toy-grid">
+            <div>
+              <canvas id="cstoy-cv" width="396" height="396" tabindex="0" aria-label="18 by 18 processors; click one to inspect it"></canvas>
+              <div class="controls">
+                <button type="button" id="cstoy-back">Back</button>
+                <button type="button" class="primary" id="cstoy-next">Next step</button>
+                <span class="small" id="cstoy-shows"></span>
+              </div>
+            </div>
+            <div>
+              <h4>Program (SCAMP clock cycles)</h4>
+              <ol class="prog" id="cstoy-prog"></ol>
+              <div class="readout" id="cstoy-read"></div>
+            </div>
+          </div>
+        </div>
+        <p class="cs-figcap">The same program on a SCAMP-style analogue array: 11 clock cycles in 7 steps, 1.10 µs at the 10 MHz of SCAMP-5 and SCAMP-7.</p>
+
 
       </div>
     </div>
   </div>
 </section>
 
-<section class="cs-sec" id="results">
+<section class="cs-sec" id="compare">
   <div class="cs-wrap">
-    <div class="cs-sec-head">
-      <h2>Performance &amp; Efficiency Gains</h2>
+    <div class="cs-sec-head cs-sec-head--center">
+      <h2>Compared with SCAMP-5</h2>
       <p>
-        Across our six core workloads, the 45 nm Cereals system model outperforms Jetson AGX Orin (15 W) in geometric-mean latency while using 2.5×–6.8× less energy, and beats prior in-sensor PPA chips (SCAMP-5, SCAMP-7, CEA RETINE) by 2.5× to 310× on their published workloads.
+        SCAMP-5 [@dudek2005scamp; @SCAMP] is the pixel-processor array most vision work has been done on, and Cereals keeps its programming model. The two differ in what each pixel holds and how it computes.
+      </p>
+    </div>
+    <div class="cs-tablewrap">
+      <table class="cs-table cs-table--compare">
+        <thead>
+          <tr><th></th><th>SCAMP-5</th><th>Cereals</th></tr>
+        </thead>
+        <tbody>
+          <tr><th>Processing elements</th><td>256 × 256</td><td>60 × 60</td></tr>
+          <tr><th>Image size</th><td>256 × 256, fixed</td><td>60, 120, 180 or 240 a side, chosen in the program</td></tr>
+          <tr><th>State per element</th><td>6 analogue values and 13 bits</td><td>1,024 bits, divided into registers by the program</td></tr>
+          <tr><th>Arithmetic</th><td>Analogue: add, negate, halve; about 8-bit accuracy</td><td>Exact integers, bit-serial, any width</td></tr>
+          <tr><th>Multiplication</th><td>Composed from additions and halvings</td><td>4 int8 multiply-accumulate lanes shared by every 36 elements</td></tr>
+          <tr><th>Clock</th><td>10 MHz</td><td>200 MHz on the FPGA; 375 MHz estimated in 45 nm</td></tr>
+          <tr><th>Image sensor</th><td>A photodiode in every element</td><td>None yet: frames come from the host</td></tr>
+          <tr><th>Form</th><td>180 nm chip</td><td>FPGA board (249 USD); 45 nm layout, not fabricated</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="cs-figcap">SCAMP-5 values as reported in its publications. One analogue operation acts on a whole value in one cycle; a bit-serial operation takes one cycle per bit.</p>
+  </div>
+</section>
+
+<section class="cs-sec" id="how-it-works">
+  <div class="cs-wrap">
+    <div class="cs-sec-head cs-sec-head--center">
+      <h2>How it works</h2>
+      <p>
+        Analogue pixel-processor arrays keep state beside the pixel, but only a few values per pixel, at about 8-bit accuracy and without multipliers. Cereals is the digital counterpart: more memory per pixel, exact arithmetic at a width the program chooses, and shared multipliers.
       </p>
     </div>
 
-    <div class="cs-kpi-strip">
-      <div class="cs-kpi-item">
-        <strong>4.8× / 4×</strong>
-        <span>45 nm geomean speed-up &amp; above-idle energy reduction vs. Arm A53 ×4 (2.6× on soft FPGA)</span>
+    <div class="cs-explorer" id="cs-explorer">
+      <div class="cs-explorer__nav" role="tablist" aria-label="Core architectural ideas">
+        <button class="cs-explorer__tab is-active" type="button" role="tab" aria-selected="true" data-concept="bitserial">
+          <span class="cs-explorer__tab-t">Bit-serial precision</span>
+          <span class="cs-explorer__tab-d">Pay cycles strictly in proportion to operand width—from 1-bit masks to 26-bit sums.</span>
+        </button>
+        <button class="cs-explorer__tab" type="button" role="tab" aria-selected="false" data-concept="mac">
+          <span class="cs-explorer__tab-t">Shared int8 MAC lanes</span>
+          <span class="cs-explorer__tab-d">Four MAC lanes per patch read transposed bit planes directly for CNNs and transformers.</span>
+        </button>
+        <button class="cs-explorer__tab" type="button" role="tab" aria-selected="false" data-concept="vpatch">
+          <span class="cs-explorer__tab-t">Virtual patching</span>
+          <span class="cs-explorer__tab-d">Fold 120 × 120, 180 × 180, or 240 × 240 frames into PE memory in software.</span>
+        </button>
+        <button class="cs-explorer__tab" type="button" role="tab" aria-selected="false" data-concept="memory">
+          <span class="cs-explorer__tab-t">In-pixel memory</span>
+          <span class="cs-explorer__tab-d">Keep recurrent state, descriptors, and prior frames resident beside the pixels.</span>
+        </button>
       </div>
-      <div class="cs-kpi-item">
-        <strong>2.5× – 115×</strong>
-        <span>45 nm speed-up over SCAMP-7 (DIP), SCAMP-5 (MNIST CNN), and CEA RETINE (LeNet-5)</span>
+
+      <div class="cs-explorer__stage">
+        <figure class="cs-player" data-concept="bitserial" data-step-offset="0.9" data-chapters='[{"t":0.0,"label":"One PE memory"},{"t":1.5,"label":"MOV (8 cycles)"},{"t":16.5,"label":"9-bit SUB (9 cycles)"},{"t":36.0,"label":"MOVP predicate"},{"t":40.0,"label":"31 cycles across 3,600 PEs"}]'>
+          <video data-auto src="assets/showcase/x_bit_serial.mp4" poster="assets/showcase/x_bit_serial_poster.jpg" muted loop playsinline preload="metadata" aria-label="Bit-serial execution across planes"></video>
+          <figcaption>A <em>b</em>-bit operation takes <em>b</em> cycles across all 3,600 PEs in lockstep—eliminating wasted energy on fixed wide datapaths.</figcaption>
+        </figure>
+        <figure class="cs-player is-hidden" data-concept="mac" data-step-offset="0.9" data-chapters='[{"t":0.0,"label":"Same SRAM, read sideways"},{"t":2.7,"label":"IMPORT: column → byte"},{"t":38.2,"label":"MAC: 4 lanes/cycle"},{"t":48.4,"label":"EXPORT to bit planes"},{"t":56.8,"label":"400 int8 MACs/cycle"}]'>
+          <video data-auto src="assets/showcase/x_type2_patch.mp4" poster="assets/showcase/x_type2_patch_poster.jpg" muted loop playsinline preload="none" aria-label="Shared int8 MAC lanes inside each patch"></video>
+          <figcaption>Transposed patch SRAM feeds 4 int8 MAC lanes per patch (400 chip-wide), delivering 5.6× neural speed-up at 5% die area.</figcaption>
+        </figure>
+        <figure class="cs-player is-hidden" data-concept="vpatch" data-step-offset="0.9" data-chapters='[{"t":0.0,"label":"60 × 60 (V = 1)"},{"t":13.5,"label":"120 × 120 (V = 4)"},{"t":22.7,"label":"240 × 240 (V = 16)"},{"t":31.9,"label":"V chosen in software"}]'>
+          <video data-auto src="assets/showcase/x_virtual_patching.mp4" poster="assets/showcase/x_virtual_patching_poster.jpg" muted loop playsinline preload="none" aria-label="Virtual patching folds larger frames into PE memory"></video>
+          <figcaption>Any frame larger than 60 × 60 folds into each PE's 1,024-bit scratchpad—letting one program switch scales (e.g., 10² → 60² → 120² in GBP-DFF).</figcaption>
+        </figure>
+        <figure class="cs-player is-hidden" data-concept="memory" data-step-offset="0.9" data-chapters='[{"t":0.0,"label":"60 × 60 image"},{"t":4.0,"label":"One patch: SRAM + core"},{"t":11.7,"label":"Bit-sliced rows"},{"t":16.9,"label":"8-bit image = 8 rows"},{"t":19.7,"label":"3,600 PEs in lock-step"}]'>
+          <video data-auto src="assets/showcase/x_patch_structure.mp4" poster="assets/showcase/x_patch_structure_poster.jpg" muted loop playsinline preload="none" aria-label="In-pixel transposed patch SRAM"></video>
+          <figcaption>Descriptors, previous frames, and recurrent hidden states stay in each patch's 1,024 × 36-bit local SRAM; only sparse points, flow fields, depth maps, or 1.6 KB latents leave the chip.</figcaption>
+        </figure>
       </div>
-      <div class="cs-kpi-item">
-        <strong>17.3×</strong>
-        <span>faster &amp; 18× lower energy on CIFAR-10 by narrowing operands in software (16 → 2 bits)</span>
-      </div>
-      <div class="cs-kpi-item">
-        <strong>5.6× for +5%</strong>
-        <span>neural speed-up from 4 shared int8 MAC lanes per patch at 5% total die area</span>
-      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cs-sec" id="limits">
+  <div class="cs-wrap">
+    <div class="cs-sec-head cs-sec-head--center">
+      <h2>Limits</h2>
+    </div>
+    <ul class="cs-limits">
+      <li><strong>No image sensor.</strong> The prototype is an FPGA; frames are supplied by the board's processor. The rates on this page describe the processing, not a complete camera.</li>
+      <li><strong>The 45 nm chip is a layout, not silicon.</strong> Its numbers are post-layout estimates (17.98 mm², 375 MHz). Its design files are not part of this release.</li>
+      <li><strong>One board.</strong> The FPGA results were measured on a single KV260; the design has not been characterised across boards, voltage or temperature.</li>
+      <li><strong>60 × 60 elements.</strong> Larger images share each element's memory: 240 × 240 leaves 64 bits per location, each operation takes more cycles, and the program must handle the borders between locations itself.</li>
+      <li><strong>Bit-serial cost.</strong> Time grows with word width. Large convolutional networks are slower than on a dedicated CNN processor (MobileNet v1: 14.8 ms, against 4.8 ms on the IMX500).</li>
+      <li><strong>Older baselines.</strong> SCAMP-5, SCAMP-7 and RETINE are 180 nm and 130 nm chips with sensors; part of any speed gap is process technology.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="cs-sec" id="results">
+  <div class="cs-wrap">
+    <div class="cs-sec-head cs-sec-head--center">
+      <h2>Results</h2>
+      <p>
+        Six workloads, measured on the KV260 and estimated for the 45 nm layout, against an Arm A53, two NVIDIA Jetson boards and the published in-sensor chips. The 45 nm design files are not part of this release.
+      </p>
     </div>
 
     <div class="cs-results-stack">
@@ -410,7 +504,7 @@ hide:
 
         <div class="cs-chart-key">
           <span><i style="background:#1D4E89"></i>Cereals 45 nm* (375 MHz system model)</span>
-          <span><i style="background:#A62639"></i>Cereals FPGA (KV260, 200 MHz measured)</span>
+          <span><i style="background:#C8641B"></i>Cereals FPGA (KV260, 200 MHz measured)</span>
           <span><i style="background:#646A73"></i>Edge SoCs / In-sensor baselines</span>
         </div>
         <p class="cs-figcap" id="cs-teaser-cap"></p>
@@ -436,7 +530,7 @@ hide:
           <span><i style="background:#374151"></i>Jetson Orin 15 W</span>
           <span><i style="background:#B57614"></i>SCAMP-5 / SCAMP-7 (180 nm)</span>
           <span><i style="background:#2A7B76"></i>Sony IMX500</span>
-          <span><i style="background:#A62639"></i>Cereals (FPGA, 200 MHz)</span>
+          <span><i style="background:#C8641B"></i>Cereals (FPGA, 200 MHz)</span>
           <span><i style="background:#E6EEF7;border:1.5px solid #1D4E89"></i>Cereals 45 nm* (375 MHz)</span>
         </div>
         <p class="cs-figcap">Bars with a diagonal break exceed the vertical axis ceiling (exact value printed above the bar). PyrLK, GBP-DFF, and fViT have no prior in-sensor PPA implementation. SCAMP-5/7 energies are published chip energies; IMX500 PixelRNN energy is measured module energy.</p>
@@ -532,180 +626,42 @@ hide:
   </div>
 </section>
 
-<section class="cs-sec" id="how-it-works">
-  <div class="cs-wrap">
-    <div class="cs-sec-head">
-      <h2>How It Works</h2>
-      <p>
-        Conventional vision pipelines copy every raw pixel off the sensor to DRAM and recompute from scratch on a power-hungry SoC; existing analogue PPAs keep state local but lack memory depth, precision control, and multipliers. Cereals unifies both worlds in one digital array.
-      </p>
-    </div>
-
-    <div class="cs-prose-block" style="margin:0 0 24px">
-      <p>
-        Cereals tiles <strong>10 × 10 patches</strong>, each containing <strong>6 × 6 bit-serial processing elements</strong> (3,600 PEs total). Every PE owns <strong>1,024 one-bit local planes</strong> inside a transposed patch SRAM—deep enough to hold full multi-frame state, 26-bit optical-flow accumulators, or multiple virtual pixels—and shares <strong>four signed-int8 MAC lanes</strong> with its patch for dense matrix products. Software chooses both arithmetic precision (1 to 32+ bits) and pixel-to-PE mapping (virtual patching) per stage.
-      </p>
-    </div>
-
-    <div class="cs-card" style="margin-bottom:24px" id="cs-sim-tabs">
-      <div class="cs-card__head">
-        <div>
-          <h3 class="cs-card__title">Interactive edge-thresholding program — Ours vs. SCAMP</h3>
-          <p class="cs-card__sub">Step through the exact same edge-detection, thresholding, and edge-counting program (<code>|I − west(I)| ≥ 24</code>, outputting <code>E</code> and counting the 54 edge pixels) on the same 18 × 18 image, comparing our digital bit-serial array against a SCAMP-style analogue PPA [@dudek2005scamp; @SCAMP; @bose_live_2023].</p>
-        </div>
-        <div class="cs-seg" id="cs-sim-mode" role="group" aria-label="Interactive simulator view">
-          <button type="button" class="is-active" data-sim="cscm">Ours (Cereals)</button>
-          <button type="button" data-sim="cstoy">SCAMP</button>
-        </div>
-      </div>
-
-      <div class="cs-sim-compare">
-        <div class="cs-sim-cmp-box cs-sim-cmp-box--ours">
-          <div class="cs-sim-cmp-head">
-            <strong>Ours (Cereals — digital bit-serial)</strong>
-            <span class="cs-sim-cmp-cyc">69 compute+count cycles · 221 incl. I/O</span>
-          </div>
-          <p class="cs-sim-cmp-time">FPGA (200 MHz): <strong>0.35 µs</strong> compute+count (1.11 µs incl. LDG/STG) · 45 nm (375 MHz): <strong>0.18 µs</strong> (0.59 µs)</p>
-          <p class="cs-sim-cmp-note">Streams 1 bit per cycle (more cycles), but clocks 10–37× faster, stays 100% bit-exact, and holds 1,024 bits/PE in local SRAM.</p>
-        </div>
-        <div class="cs-sim-cmp-box cs-sim-cmp-box--scamp">
-          <div class="cs-sim-cmp-head">
-            <strong>SCAMP (analogue PPA)</strong>
-            <span class="cs-sim-cmp-cyc">11 clock cycles (7 SIMD steps)</span>
-          </div>
-          <p class="cs-sim-cmp-time">SCAMP-5 (10 MHz): <strong>1.10 µs</strong> · SCAMP-7 (20 MHz): <strong>0.55 µs</strong></p>
-          <p class="cs-sim-cmp-note">Executes wide analogue ops in 1–3 cycles (fewer cycles), but clocks at 10–20 MHz with ~6–7 analogue registers and accumulates noise.</p>
-        </div>
-      </div>
-
-      <div class="cs-sim-pane" data-sim="cscm">
-        <div class="cs-sim" id="cscm" tabindex="-1">
-          <div class="status" id="cscm-status"></div>
-          <div class="controls">
-            <button type="button" class="primary" id="cscm-run">Run</button>
-            <button type="button" id="cscm-backi" title="Back to start of instruction">⏮ instr</button>
-            <button type="button" id="cscm-back" title="Back one cycle (,)">‹ cycle</button>
-            <button type="button" id="cscm-cycle" title="Forward one cycle (.)">cycle ›</button>
-            <button type="button" id="cscm-instr" title="Forward to next instruction">instr ⏭</button>
-            <button type="button" id="cscm-reset">Reset</button>
-            <label for="cscm-speed">Speed</label>
-            <select id="cscm-speed"><option value="4">slow</option><option value="30" selected>medium</option><option value="300">fast</option></select>
-            <input type="range" id="cscm-time" min="0" max="1" value="0" aria-label="Cycle">
-          </div>
-          <div class="cs-cm-top">
-            <div>
-              <h4>Program (issue cycles)</h4>
-              <ol class="prog" id="cscm-prog"></ol>
-              <div class="check" id="cscm-check"></div>
-            </div>
-            <div>
-              <h4>Array &amp; peripherals (click any PE to inspect)</h4>
-              <div class="views" id="cscm-views" role="group" aria-label="Displayed register"></div>
-              <canvas id="cscm-chip" width="560" height="560" tabindex="0" aria-label="The chip: sequencer, SIMD broadcast, 3 by 3 patches, buffers, and central reducer"></canvas>
-            </div>
-            <div>
-              <h4 id="cscm-mem-title">Memory of the selected patch</h4>
-              <canvas id="cscm-mem" width="460" height="450" aria-label="Patch memory: one row per SRAM bit-plane address (0 to 36), one column per PE"></canvas>
-              <div class="legend">
-                <span><i style="background:#F6C9A5"></i>word written</span>
-                <span><i style="background:#C8DBF0"></i>words read</span>
-                <span><i style="background:#111111"></i>bit = 1</span>
-                <span><i style="border:2px solid #A62639"></i>selected PE</span>
-              </div>
-              <div class="pe" id="cscm-pe"></div>
-            </div>
-          </div>
-        </div>
-        <p class="cs-figcap"><strong>Ours (Cereals):</strong> live 3 × 3-patch (324-PE) array executing the 13-instruction bit-serial ISA kernel and transposed patch SRAM in lockstep (69 compute + reduce cycles; 221 cycles including <code>LDG</code>/<code>STG</code> frame transfers). Verified bit for bit against the Python simulator (54 edge pixels).</p>
-      </div>
-
-      <div class="cs-sim-pane is-hidden" data-sim="cstoy">
-        <div class="cs-sim" id="cstoy">
-          <div class="status" id="cstoy-status"></div>
-          <div class="cs-toy-hw">
-            <div>
-              <h4>Hardware view: SCAMP-style array</h4>
-              <canvas id="cstoy-chip" width="440" height="300" tabindex="0" aria-label="SCAMP-style PPA: a controller and 18 by 18 processing elements; click one to select it"></canvas>
-            </div>
-            <div>
-              <h4 id="cstoy-pe-title">Hardware view: selected processing element</h4>
-              <canvas id="cstoy-pe" width="460" height="300" role="img" aria-label="Inside the selected SCAMP-style processing element: photodiode, analogue registers, ALU, flag and neighbour links"></canvas>
-            </div>
-          </div>
-          <h4 class="cs-toy-pv">Programmer view: one value per pixel</h4>
-          <div class="cs-toy-grid">
-            <div>
-              <canvas id="cstoy-cv" width="396" height="396" tabindex="0" aria-label="18 by 18 processors; click one to inspect it"></canvas>
-              <div class="controls">
-                <button type="button" id="cstoy-back">Back</button>
-                <button type="button" class="primary" id="cstoy-next">Next step</button>
-                <span class="small" id="cstoy-shows"></span>
-              </div>
-            </div>
-            <div>
-              <h4>Program (SCAMP clock cycles)</h4>
-              <ol class="prog" id="cstoy-prog"></ol>
-              <div class="readout" id="cstoy-read"></div>
-            </div>
-          </div>
-        </div>
-        <p class="cs-figcap"><strong>SCAMP (analogue PPA):</strong> the same <code>|I − west(I)| ≥ 24</code> edge-thresholding and global count kernel (54 edge pixels) executes in 11 analogue clock cycles across 7 SIMD steps (~1.10 µs on SCAMP-5 at 10 MHz; ~0.55 µs on SCAMP-7 at 20 MHz).</p>
-      </div>
-    </div>
-
-    <div class="cs-explorer" id="cs-explorer">
-      <div class="cs-explorer__nav" role="tablist" aria-label="Core architectural ideas">
-        <button class="cs-explorer__tab is-active" type="button" role="tab" aria-selected="true" data-concept="bitserial">
-          <span class="cs-explorer__tab-k">01</span><span class="cs-explorer__tab-t">Bit-serial precision</span>
-          <span class="cs-explorer__tab-d">Pay cycles strictly in proportion to operand width—from 1-bit masks to 26-bit sums.</span>
-        </button>
-        <button class="cs-explorer__tab" type="button" role="tab" aria-selected="false" data-concept="mac">
-          <span class="cs-explorer__tab-k">02</span><span class="cs-explorer__tab-t">Shared int8 MAC lanes</span>
-          <span class="cs-explorer__tab-d">Four MAC lanes per patch read transposed bit planes directly for CNNs and transformers.</span>
-        </button>
-        <button class="cs-explorer__tab" type="button" role="tab" aria-selected="false" data-concept="vpatch">
-          <span class="cs-explorer__tab-k">03</span><span class="cs-explorer__tab-t">Virtual patching</span>
-          <span class="cs-explorer__tab-d">Fold 120 × 120, 180 × 180, or 240 × 240 frames into PE memory in software.</span>
-        </button>
-        <button class="cs-explorer__tab" type="button" role="tab" aria-selected="false" data-concept="memory">
-          <span class="cs-explorer__tab-k">04</span><span class="cs-explorer__tab-t">In-pixel memory</span>
-          <span class="cs-explorer__tab-d">Keep recurrent state, descriptors, and prior frames resident beside the pixels.</span>
-        </button>
-      </div>
-
-      <div class="cs-explorer__stage">
-        <figure class="cs-player" data-concept="bitserial" data-step-offset="0.9" data-chapters='[{"t":0.0,"label":"One PE memory"},{"t":1.5,"label":"MOV (8 cycles)"},{"t":16.5,"label":"9-bit SUB (9 cycles)"},{"t":36.0,"label":"MOVP predicate"},{"t":40.0,"label":"31 cycles across 3,600 PEs"}]'>
-          <video data-auto src="assets/showcase/x_bit_serial.mp4" poster="assets/showcase/x_bit_serial_poster.jpg" muted loop playsinline preload="metadata" aria-label="Bit-serial execution across planes"></video>
-          <figcaption>A <em>b</em>-bit operation takes <em>b</em> cycles across all 3,600 PEs in lockstep—eliminating wasted energy on fixed wide datapaths.</figcaption>
-        </figure>
-        <figure class="cs-player is-hidden" data-concept="mac" data-step-offset="0.9" data-chapters='[{"t":0.0,"label":"Same SRAM, read sideways"},{"t":2.7,"label":"IMPORT: column → byte"},{"t":38.2,"label":"MAC: 4 lanes/cycle"},{"t":48.4,"label":"EXPORT to bit planes"},{"t":56.8,"label":"400 int8 MACs/cycle"}]'>
-          <video data-auto src="assets/showcase/x_type2_patch.mp4" poster="assets/showcase/x_type2_patch_poster.jpg" muted loop playsinline preload="none" aria-label="Shared int8 MAC lanes inside each patch"></video>
-          <figcaption>Transposed patch SRAM feeds 4 int8 MAC lanes per patch (400 chip-wide), delivering 5.6× neural speed-up at 5% die area.</figcaption>
-        </figure>
-        <figure class="cs-player is-hidden" data-concept="vpatch" data-step-offset="0.9" data-chapters='[{"t":0.0,"label":"60 × 60 (V = 1)"},{"t":13.5,"label":"120 × 120 (V = 4)"},{"t":22.7,"label":"240 × 240 (V = 16)"},{"t":31.9,"label":"V chosen in software"}]'>
-          <video data-auto src="assets/showcase/x_virtual_patching.mp4" poster="assets/showcase/x_virtual_patching_poster.jpg" muted loop playsinline preload="none" aria-label="Virtual patching folds larger frames into PE memory"></video>
-          <figcaption>Any frame larger than 60 × 60 folds into each PE's 1,024-bit scratchpad—letting one program switch scales (e.g., 10² → 60² → 120² in GBP-DFF).</figcaption>
-        </figure>
-        <figure class="cs-player is-hidden" data-concept="memory" data-step-offset="0.9" data-chapters='[{"t":0.0,"label":"60 × 60 image"},{"t":4.0,"label":"One patch: SRAM + core"},{"t":11.7,"label":"Bit-sliced rows"},{"t":16.9,"label":"8-bit image = 8 rows"},{"t":19.7,"label":"3,600 PEs in lock-step"}]'>
-          <video data-auto src="assets/showcase/x_patch_structure.mp4" poster="assets/showcase/x_patch_structure_poster.jpg" muted loop playsinline preload="none" aria-label="In-pixel transposed patch SRAM"></video>
-          <figcaption>Descriptors, previous frames, and recurrent hidden states stay in each patch's 1,024 × 36-bit local SRAM; only sparse points, flow fields, depth maps, or 1.6 KB latents leave the chip.</figcaption>
-        </figure>
-      </div>
-    </div>
-  </div>
-</section>
-
 <section class="cs-sec" id="platform">
   <div class="cs-wrap">
-    <div class="cs-sec-head">
-      <h2>Open Platform &amp; Deeper Documentation</h2>
-      <p><strong>Work in progress.</strong> Full documentation, programming tutorials, and the ISA guide are currently being prepared and will be published here alongside the code release.</p>
+    <div class="cs-sec-head cs-sec-head--center">
+      <h2>Code, documentation and contact</h2>
+    </div>
+
+    <div class="cs-release">
+      <div>
+        <h3>In the repository now</h3>
+        <ul>
+          <li>Python simulator and <code>KernelBuilder</code>, with examples</li>
+          <li>Host runtime, driver and host simulator (C++)</li>
+          <li>Workload programs, their references and the CPU baselines</li>
+          <li>The sources of this site</li>
+          <li>The KV260 bitstream, on the <a href="https://github.com/mlewandowski0/near-memory-vision/releases">Releases page</a>, with <a href="https://github.com/mlewandowski0/near-memory-vision/tree/main/hardware/fpga/kv260">five steps to run it</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Coming</h3>
+        <ul>
+          <li>The RTL. Interested before its release? <a href="mailto:maciej.lewandowski@postgrad.manchester.ac.uk?subject=Cereals%20RTL">Contact the authors</a>.</li>
+          <li>Model weights and input sequences</li>
+          <li>The paper</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Documentation</h3>
+        <p>The <a href="details.html">technical details</a> and the pages behind them are a draft: they have not yet been reviewed, and parts describe the RTL, which is not released yet.</p>
+        <p>Licence: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. <a href="project/cite.html">How to cite</a>.</p>
+      </div>
     </div>
 
     <div class="cs-contact" style="margin-top:24px">
       <div>
         <h3>Contact</h3>
-        <p>Questions about the architecture, FPGA prototype, simulator, or benchmarks:</p>
+        <p>Questions about the architecture, the simulator or the benchmarks:</p>
       </div>
       <div class="cs-btn-row" style="margin:0">
         <a class="cs-btn cs-btn--primary" href="mailto:maciej.lewandowski@postgrad.manchester.ac.uk">maciej.lewandowski@postgrad.manchester.ac.uk</a>

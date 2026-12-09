@@ -269,10 +269,21 @@ class KernelBuilder:
         self,
         name: str,
         bits: int,
+        stop: int | None = None,
         *,
         signed: bool = False,
         address: int | None = None,
     ) -> Register:
+        """Name a range of each pixel's memory.
+
+        ``reg(name, start, stop)`` names the bit planes ``start`` to ``stop - 1`` (a half-open
+        range, as in Python slices), so the program states its own memory map.
+        ``reg(name, bits)`` takes the next free ``bits`` planes instead.
+        """
+        if stop is not None:
+            if address is not None:
+                raise ValueError("give either a range (start, stop) or address=, not both")
+            address, bits = bits, stop - bits
         if not name or name in self._registers:
             raise ValueError(f"register name is empty or already used: {name!r}")
         if bits <= 0 or bits > self.scratch_bits:
